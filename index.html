@@ -71,6 +71,31 @@ nav button[aria-pressed=true]{background:#fffefa;color:#30342a;box-shadow:0 2px 
  #controls{width:45%;padding-top:52px}
  #digits{font-size:min(15vh,10vw)}
 }
+
+#record{margin:0;padding:13px;background:#30342a;color:white}
+.dialMode #activities{display:none}
+#activities{text-align:left;margin-top:26px}
+#activities h2{font-size:18px;margin:0 0 12px}
+#activities table{width:100%;border-spacing:0;table-layout:fixed;font-size:14px;line-height:1.5}
+#activities caption{text-align:left;font-weight:700;font-size:16px;margin:22px 0 10px}
+#activities th,#activities td{padding:12px 7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#activities th{color:#736452;font-size:13px;background:#f4eadb}
+#activities td{border-bottom:1px solid #ebdfcf}
+#activities tr>:first-child{width:39%;border-radius:10px 0 0 10px}
+#activities tr>:last-child{width:33%;text-align:right;border-radius:0 10px 10px 0;word-break:keep-all}
+#timeline td:first-child{font-size:13px;color:#695c4d;white-space:pre-line}
+#activities td{border-radius:0!important}
+#totals td:last-child{font-weight:700}
+#activityName{font-size:18px;text-align:left;padding:14px;margin:0 0 16px}
+#summary{color:#695c4d}
+#nameError{color:#a43a17}
+main:has(#activities:not([hidden])) #wake section{padding:22px 0}
+main:has(#activities:not([hidden])) #wake svg{width:26%}
+main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
+@media(orientation:landscape) and (max-height:400px){
+ #controls{gap:5px}
+ #buttons button,#record{padding:10px 0}
+}
 </style>
 <main>
 <header>기상 타이머 <span id="date"></span></header>
@@ -104,19 +129,43 @@ nav button[aria-pressed=true]{background:#fffefa;color:#30342a;box-shadow:0 2px 
 <button id="reset" class="secondary">초기화</button>
 <button id="toggle">시작</button>
 </div>
+<button id="record" hidden>활동 저장</button>
 </div>
+</div>
+<div id="activities" hidden>
+  <h2>활동 기록</h2>
+  <table aria-label="시간순 활동 기록">
+    <thead><tr><th>시간대</th><th>활동</th><th>측정 시간</th></tr></thead>
+    <tbody id="timeline"></tbody>
+  </table>
+  <table>
+    <caption>활동별 합계</caption>
+    <thead><tr><th>활동</th><th>횟수</th><th>총 시간</th></tr></thead>
+    <tbody id="totals"></tbody>
+  </table>
 </div>
 <div id="install">
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
-<a id="apkLink" href="./WakeTimer.apk?v=1.2" download>갤럭시 앱 업데이트 · APK 다운로드</a>
+<a id="apkLink" href="./WakeTimer.apk?v=1.3" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
+<dialog id="activityDialog" aria-labelledby="activityTitle">
+<form id="activityForm">
+  <h2 id="activityTitle">활동 저장</h2>
+  <p id="summary"></p>
+  <input type="text" id="activityName" list="names" maxlength="40" placeholder="활동 이름" aria-label="활동 이름" required>
+  <datalist id="names"></datalist>
+  <p id="nameError" hidden role="alert">활동 이름을 입력해 주세요.</p>
+  <button type="submit">저장</button>
+  <button type="button" class="secondary" id="discardName">취소</button>
+</form>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk?v=1.2" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=1.3" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -196,6 +245,8 @@ function restore() {
     get('warning').hidden = false
   }
   render()
+  renderActivities()
+  activityButton()
 }
 window.addEventListener('storage', restore)
 window.addEventListener('pageshow', restore)
@@ -230,10 +281,15 @@ function save(next) {
   timer = next
   get('warning').hidden = true
   render()
+  renderActivities()
+  activityButton()
+  return true
 }
 get('action').onclick = () => {
   const now = Date.now()
-  save(running() ? {start:timer.start,end:now} : {start:now,end:null})
+  if (!running()) return save(newWake(now))
+  const pending = linkedRun() ? snapshot() : null
+  save({...timer,end:now,pending})
 }
 get('manual').onclick = () => {
   const start = running() ? new Date(timer.start) : new Date()
@@ -260,15 +316,128 @@ form.onsubmit = event => {
     get('error').textContent = '현재보다 늦은 시각이에요. 날짜를 확인해 주세요.'
     return
   }
+  if (running() && (timer.activities?.some(item => item.start < start.getTime()) ||
+      (linkedRun() && countdown.run.start < start.getTime()))) {
+    get('error').textContent = '첫 활동보다 이른 기상 시각을 입력해 주세요.'
+    return
+  }
   editor.close()
-  save({start:start.getTime(),end:null})
+  save(running() ? {...timer,id:wakeId(),start:start.getTime()} : newWake(start.getTime()))
 }
-restore()
 setInterval(render,1000)
 const dial = get('dial')
 const ctx = dial.getContext('2d')
 const minute = 60000
 let countdown = {duration: 25*minute, left: 25*minute, deadline: 0}
+const activityDialog = get('activityDialog')
+const activityName = get('activityName')
+function durationText(ms) {
+  const seconds = Math.floor(ms/1000)
+  const hours = Math.floor(seconds/3600)
+  const minutes = Math.floor(seconds/60)%60
+  if (!seconds) return '1초 미만'
+  return [hours && hours+'시간', minutes && minutes+'분', seconds%60 && seconds%60+'초']
+    .filter(Boolean).join(' ')
+}
+
+function addRow(body, cells) {
+  const row = body.insertRow()
+  for (const value of cells) row.insertCell().textContent = value
+}
+function renderActivities() {
+  const records = timer?.activities || []
+  get('activities').hidden = !records.length
+  const timeline = get('timeline')
+  const totals = get('totals')
+  timeline.replaceChildren()
+  totals.replaceChildren()
+  get('names').replaceChildren()
+  const grouped = new Map()
+  for (const item of [...records].sort((a,b) => a.start-b.start)) {
+    const start = new Date(item.start)
+    const end = new Date(item.end)
+    const nextDay = end.toDateString() !== start.toDateString()
+    const day = date => (date.getMonth()+1)+'/'+date.getDate()
+    const date = start.toDateString() === new Date(timer.start).toDateString() ? '' : day(start)+'\n'
+    const range = date+clock(start)+' – '+(nextDay ? '\n'+day(end)+' ' : '')+clock(end)
+    addRow(timeline,[range,item.name,durationText(item.ms)])
+    const group = grouped.get(item.name) || {count:0,ms:0}
+    group.count++
+    group.ms += item.ms
+    grouped.set(item.name,group)
+  }
+  for (const [name,group] of grouped) {
+    addRow(totals,[name,group.count+'회',durationText(group.ms)])
+    get('names').append(new Option(name,name))
+  }
+}
+function wakeId() {
+  return timer?.id ?? timer?.start
+}
+function newWake(start) {
+  return {id:Date.now(),start,end:null,activities:[]}
+}
+function linkedRun() {
+  const run = countdown.run
+  return run && run.wake != null && run.wake === wakeId() &&
+    !timer.activities?.some(item => item.id === run.id)
+}
+function activityButton() {
+  get('record').hidden = !linkedRun() || (!running() && timer.pending?.id !== countdown.run.id)
+}
+function snapshot() {
+  const left = remaining()
+  const end = countdown.deadline ? Math.min(Date.now(),countdown.deadline) : countdown.stopped
+  return {id:countdown.run.id,start:countdown.run.start,end,ms:countdown.duration-left}
+}
+let draft
+let resumeAfterCancel = false
+get('record').onclick = () => {
+  if (!linkedRun()) return
+  resumeAfterCancel = Boolean(countdown.deadline && running())
+  if (resumeAfterCancel) pauseDial()
+  draft = running() ? snapshot() : timer.pending
+  get('summary').textContent = durationText(draft.ms)+' 측정'
+  activityName.value = ''
+  get('nameError').textContent = '활동 이름을 입력해 주세요.'
+  get('nameError').hidden = true
+  activityDialog.showModal()
+  activityName.focus()
+}
+get('discardName').onclick = () => activityDialog.close()
+activityDialog.onclose = () => {
+  if (resumeAfterCancel && countdown.run?.id === draft.id && countdown.left && !countdown.deadline) {
+    startDial()
+  }
+  resumeAfterCancel = false
+}
+get('activityForm').onsubmit = event => {
+  event.preventDefault()
+  const name = activityName.value.trim().normalize('NFC')
+  if (!name) {
+    get('nameError').hidden = false
+    activityName.focus()
+    return
+  }
+  restore()
+  if (!linkedRun() || countdown.run.id !== draft.id || (!running() && timer.pending?.id !== draft.id)) {
+    resumeAfterCancel = false
+    activityDialog.close()
+    return
+  }
+  const activities = [...(timer.activities || []),{...draft,name}]
+  if (!save({...timer,activities,pending:null})) {
+    get('nameError').textContent = '저장하지 못했어요. 다시 시도해 주세요.'
+    get('nameError').hidden = false
+    return
+  }
+  resumeAfterCancel = false
+  activityDialog.close()
+  setMinutes(countdown.duration/minute)
+  selectMode(false)
+  get('activities').scrollIntoView({block:'start'})
+}
+
 let lock = null
 let requesting = false
 let keepOn = false
@@ -396,6 +565,7 @@ function showTime() {
 }
 function updateCountdown(next, save=true) {
   countdown = next
+  activityButton()
   if (save) {
     try {
       localStorage.setItem('countdown',JSON.stringify(next))
@@ -410,7 +580,7 @@ function updateCountdown(next, save=true) {
 function tick() {
   if (!countdown.deadline) return
   if (remaining() === 0) {
-    updateCountdown({...countdown,deadline:0,left:0})
+    updateCountdown({...countdown,stopped:countdown.deadline,deadline:0,left:0})
     chime()
   } else showTime()
 }
@@ -420,7 +590,7 @@ function restoreCountdown() {
     if (saved) countdown = saved
   } catch {}
   if (countdown.deadline && !remaining()) {
-    countdown = {...countdown,deadline:0,left:0}
+    countdown = {...countdown,stopped:countdown.deadline,deadline:0,left:0}
   }
   updateCountdown(countdown,false)
 }
@@ -434,13 +604,17 @@ function selectMode(useDial) {
 }
 get('wakeTab').onclick = () => selectMode(false)
 get('dialTab').onclick = () => selectMode(true)
-get('toggle').onclick = () => {
-  if (countdown.deadline) {
-    updateCountdown({...countdown,left:remaining(),deadline:0})
-    return
-  }
+function pauseDial() {
+  const stopped = Math.min(Date.now(),countdown.deadline)
+  updateCountdown({...countdown,left:countdown.deadline-stopped,stopped,deadline:0})
+}
+get('toggle').onclick = () => countdown.deadline ? pauseDial() : startDial()
+function startDial() {
+  const now = Date.now()
   const left = countdown.left || countdown.duration
-  updateCountdown({...countdown,left,deadline:Date.now()+left})
+  const run = countdown.left && countdown.run ? countdown.run :
+    {id:now,start:now,wake:running() && left === countdown.duration ? wakeId() : null}
+  updateCountdown({...countdown,run,left,deadline:now+left})
   try {
     audio ||= new AudioContext()
     audio.resume()
@@ -503,6 +677,7 @@ document.addEventListener('visibilitychange', () => {
   screenPower()
 })
 window.addEventListener('pageshow',restoreCountdown)
+restore()
 restoreCountdown()
 selectMode(Boolean(countdown.deadline) || location.hash === '#timer')
 setInterval(tick,200)
