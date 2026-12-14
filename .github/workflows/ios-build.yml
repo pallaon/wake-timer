@@ -1,0 +1,26 @@
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+    paths: [ios/**, index.html, .github/workflows/ios-build.yml]
+  pull_request:
+    paths: [ios/**, index.html, .github/workflows/ios-build.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app and widget
+        run: |
+          xcodebuild -project ios/WakeTimer.xcodeproj -scheme WakeTimer \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/wake-build" \
+            CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/wake-build/Build/Products/Debug-iphonesimulator/WakeTimer.app"
+          cmp index.html "$app/index.html"
+          test -d "$app/PlugIns/WakeWidget.appex"
