@@ -39,9 +39,46 @@ main{min-height:100svh}
 #guide [hidden],#install[hidden]{display:none}
 #copyLink{margin:0 0 12px}
 @media(display-mode:standalone){#install{display:none}}
+
+[hidden]{display:none!important}
+nav{display:flex;background:#f3e9d9;border-radius:16px;padding:4px;margin-top:16px}
+nav button{background:transparent;color:#786b5b;font-size:15px;padding:10px;border-radius:13px}
+nav button[aria-pressed=true]{background:#fffefa;color:#30342a;box-shadow:0 2px 5px #5e46221c}
+#wake,#countdown{display:flex;flex:1;flex-direction:column}
+#countdown{justify-content:center;gap:12px;padding-top:14px}
+#dial{width:min(100%,44vh,410px);align-self:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#controls{display:grid;gap:10px;align-content:center}
+#digits{font-size:clamp(44px,8vh,76px);font-weight:700;line-height:1.05;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#hint{font-size:14px;color:#705e49;min-height:21px}
+#buttons{display:flex;gap:10px}
+#buttons button{padding:16px 0}
+#reset{margin:0;flex:0 0 34%}
+#toggle{background:#c83529}
+#apkLink{color:#615543;font-size:13px;margin-top:12px}
+@media(display-mode:standalone){#apkLink{display:none}}
+@media(max-height:710px){
+ main{padding:12px 18px}nav{margin-top:8px}
+ #countdown{gap:6px;padding-top:8px}
+ #dial{width:min(100%,40vh)}
+ #install{margin-top:8px}
+}
+@media(orientation:landscape) and (min-width:550px){
+ main.dialMode{width:min(100%,1050px);padding:10px 18px}
+ .dialMode header,.dialMode #install,.dialMode #apkLink{display:none}
+ .dialMode nav{position:relative;z-index:1;width:45%;align-self:flex-end;margin:0}
+ #countdown{flex-direction:row;align-items:center;padding:0;margin-top:-48px;justify-content:space-between}
+ #dial{width:min(51%,92vh)}
+ #controls{width:45%;padding-top:52px}
+ #digits{font-size:min(15vh,10vw)}
+}
 </style>
 <main>
 <header>기상 타이머 <span id="date"></span></header>
+<nav aria-label="타이머 선택">
+<button id="wakeTab" aria-pressed="true">기상 시간</button>
+<button id="dialTab" aria-pressed="false">원형 타이머</button>
+</nav>
+<div id="wake">
 <section>
 <svg viewBox="0 0 240 156" aria-hidden="true">
 <defs><linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffcc58"/><stop offset="1" stop-color="#ff843b"/></linearGradient></defs>
@@ -57,16 +94,29 @@ main{min-height:100svh}
 <p id="warning" role="alert" hidden>저장하지 못했어요. 다시 시도해 주세요.</p>
 <button id="action"></button>
 <button class="secondary" id="manual"></button>
+</div>
+<div id="countdown" hidden>
+<canvas id="dial" width="1000" height="1000" role="slider" aria-label="타이머 설정 (분)" aria-valuemin="1" aria-valuemax="60" tabindex="0"></canvas>
+<div id="controls">
+<div id="digits" role="timer"></div>
+<div id="hint" role="status"></div>
+<div id="buttons">
+<button id="reset" class="secondary">초기화</button>
+<button id="toggle">시작</button>
+</div>
+</div>
+</div>
 <div id="install">
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
+<a id="apkLink" href="./WakeTimer.apk?v=1.2" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=1.2" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -86,7 +136,8 @@ const pad = n => String(n).padStart(2,'0')
 const guide = get('guide')
 const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|; wv\)/i.test(navigator.userAgent)
 let installPrompt = null
-if (navigator.standalone) get('install').hidden = true
+if (window.TimerStore || navigator.standalone) get('apkLink').hidden = true
+if (window.TimerStore || navigator.standalone) get('install').hidden = true
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault()
   installPrompt = event
@@ -117,7 +168,7 @@ get('android').onclick = async () => {
   }
 }
 get('copyLink').onclick = async () => {
-  const link = new URL('./', location.href).href
+  const link = new URL(get('countdown').hidden ? './' : './#timer', location.href).href
   try {
     await navigator.clipboard.writeText(link)
     get('copyLink').textContent = '복사했어요'
@@ -126,7 +177,7 @@ get('copyLink').onclick = async () => {
   }
 }
 get('closeGuide').onclick = () => guide.close()
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js')
+if (!window.TimerStore && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js')
 const editor = get('editor')
 const form = editor.querySelector('form')
 const input = get('time')
@@ -171,7 +222,7 @@ function render() {
 }
 function save(next) {
   try {
-    store.save(JSON.stringify(next))
+    if (!store.save(JSON.stringify(next))) throw new Error()
   } catch {
     get('warning').hidden = false
     return
@@ -214,5 +265,246 @@ form.onsubmit = event => {
 }
 restore()
 setInterval(render,1000)
+const dial = get('dial')
+const ctx = dial.getContext('2d')
+const minute = 60000
+let countdown = {duration: 25*minute, left: 25*minute, deadline: 0}
+let lock = null
+let requesting = false
+let keepOn = false
+let audio
+let lastSeconds = -1
+
+function paint(seconds) {
+  ctx.setTransform(2.5,0,0,2.5,500,500)
+  ctx.clearRect(-200,-200,400,400)
+  function circle(radius, color) {
+    ctx.beginPath()
+    ctx.arc(0,0,radius,0,2*Math.PI)
+    ctx.fillStyle = color
+    ctx.fill()
+  }
+  circle(199,'#e8ddca')
+  circle(197,'#fffefa')
+  circle(155,'#f3eee6')
+  const top = -Math.PI/2
+  const angle = seconds*Math.PI/1800
+  ctx.beginPath()
+  ctx.moveTo(0,0)
+  ctx.arc(0,0,155,top,top+angle)
+  ctx.fillStyle = '#f34939'
+  ctx.fill()
+  ctx.font = '600 21px system-ui'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = ctx.strokeStyle = '#322e27'
+  for(let i=0;i<60;i++){
+    const a = i*Math.PI/30
+    const x = Math.sin(a)
+    const y = -Math.cos(a)
+    const major = i%5 === 0
+    ctx.lineWidth = major ? 3 : 1.4
+    ctx.beginPath()
+    ctx.moveTo(x*154,y*154)
+    ctx.lineTo(x*(major?131:144),y*(major?131:144))
+    ctx.stroke()
+    if(major) ctx.fillText(String(i || 60),x*176,y*176)
+  }
+  ctx.save()
+  ctx.rotate(angle)
+  ctx.fillStyle = '#76221e'
+  ctx.fillRect(-2,-155,4,155)
+  ctx.shadowColor = '#4a2a1b44'
+  ctx.shadowBlur = 14
+  ctx.shadowOffsetY = 6
+  circle(36,'#fffefa')
+  ctx.fillStyle = '#ca372c'
+  ctx.fillRect(-3,-30,6,14)
+  ctx.restore()
+}
+
+function hint() {
+  if (countdown.deadline) {
+    if (keepOn) return '화면 켜짐 유지 중'
+    return requesting ? '화면 켜짐 요청 중' : '화면 켜짐을 유지할 수 없어요'
+  }
+  if (!countdown.left) return '시간이 다 됐어요'
+  return countdown.left === countdown.duration ? '눈금을 누르거나 돌려서 설정하세요' : '일시정지'
+}
+
+async function screenPower() {
+  const active = Boolean(countdown.deadline) && !document.hidden
+  if (window.TimerStore) {
+    window.TimerStore.keepAwake(active)
+    keepOn = active
+  } else if (!active) {
+    keepOn = false
+    if (lock) await lock.release()
+  } else if (!lock && !requesting && navigator.wakeLock) {
+    requesting = true
+    try {
+      const handle = await navigator.wakeLock.request('screen')
+      if (!countdown.deadline || document.hidden) {
+        await handle.release()
+      } else {
+        lock = handle
+        keepOn = true
+        handle.addEventListener('release', () => {
+          if (lock !== handle) return
+          lock = null
+          keepOn = false
+          get('hint').textContent = hint()
+        })
+      }
+    } catch {
+      keepOn = false
+    } finally {
+      requesting = false
+    }
+  }
+  get('hint').textContent = hint()
+}
+
+function chime() {
+  if (!audio || audio.state !== 'running') return
+  for (const offset of [0,0.35,0.7]) {
+    const start = audio.currentTime + offset
+    const note = audio.createOscillator()
+    const gain = audio.createGain()
+    note.frequency.value = 880
+    gain.gain.setValueAtTime(0.15,start)
+    gain.gain.exponentialRampToValueAtTime(0.001,start+0.32)
+    note.connect(gain).connect(audio.destination)
+    note.start(start)
+    note.stop(start+0.33)
+  }
+}
+function remaining() {
+  return countdown.deadline ? Math.max(0,countdown.deadline-Date.now()) : countdown.left
+}
+function showTime() {
+  const seconds = Math.ceil(remaining()/1000)
+  if (seconds === lastSeconds) return
+  lastSeconds = seconds
+  get('digits').textContent = pad(Math.floor(seconds/60))+':'+pad(seconds%60)
+  dial.setAttribute('aria-valuenow', Math.ceil(seconds/60))
+  dial.setAttribute('aria-disabled', Boolean(countdown.deadline))
+  get('toggle').textContent = countdown.deadline ? '일시정지' :
+    !seconds ? '다시 시작' : countdown.left === countdown.duration ? '시작' : '계속'
+  get('hint').textContent = hint()
+  paint(seconds)
+}
+function updateCountdown(next, save=true) {
+  countdown = next
+  if (save) {
+    try {
+      localStorage.setItem('countdown',JSON.stringify(next))
+    } catch {
+      get('warning').hidden = false
+    }
+  }
+  screenPower()
+  lastSeconds = -1
+  showTime()
+}
+function tick() {
+  if (!countdown.deadline) return
+  if (remaining() === 0) {
+    updateCountdown({...countdown,deadline:0,left:0})
+    chime()
+  } else showTime()
+}
+function restoreCountdown() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('countdown'))
+    if (saved) countdown = saved
+  } catch {}
+  if (countdown.deadline && !remaining()) {
+    countdown = {...countdown,deadline:0,left:0}
+  }
+  updateCountdown(countdown,false)
+}
+function selectMode(useDial) {
+  get('wake').hidden = useDial
+  get('countdown').hidden = !useDial
+  document.querySelector('main').classList.toggle('dialMode',useDial)
+  get('dialTab').setAttribute('aria-pressed',useDial)
+  get('wakeTab').setAttribute('aria-pressed',!useDial)
+  document.querySelector('header').firstChild.textContent = useDial ? '원형 타이머 ' : '기상 타이머 '
+}
+get('wakeTab').onclick = () => selectMode(false)
+get('dialTab').onclick = () => selectMode(true)
+get('toggle').onclick = () => {
+  if (countdown.deadline) {
+    updateCountdown({...countdown,left:remaining(),deadline:0})
+    return
+  }
+  const left = countdown.left || countdown.duration
+  updateCountdown({...countdown,left,deadline:Date.now()+left})
+  try {
+    audio ||= new AudioContext()
+    audio.resume()
+  } catch {}
+}
+function setMinutes(value) {
+  const duration = Math.max(1,Math.min(60,value))*minute
+  updateCountdown({duration,left:duration,deadline:0})
+}
+get('reset').onclick = () => setMinutes(countdown.duration/minute)
+let drag = null
+function pointerMinutes(event) {
+  const box = dial.getBoundingClientRect()
+  const x = event.clientX-box.left-box.width/2
+  const y = event.clientY-box.top-box.height/2
+  if (Math.hypot(x,y)<box.width*0.07) return null
+  return (Math.atan2(x,-y)*30/Math.PI+60)%60
+}
+dial.onpointerdown = event => {
+  if (countdown.deadline || !event.isPrimary) return
+  const pos = pointerMinutes(event)
+  dial.setPointerCapture(event.pointerId)
+  if (pos === null) {
+    drag = {id:event.pointerId,pos:null}
+    return
+  }
+  drag = {id:event.pointerId,pos,value:Math.round(pos)===0 ? 60 : pos,origin:pos}
+  setMinutes(Math.round(drag.value))
+}
+dial.onpointermove = event => {
+  if (!drag || drag.id !== event.pointerId || countdown.deadline) return
+  const pos = pointerMinutes(event)
+  if (pos === null) return
+  if (drag.pos === null) {
+    drag.pos = pos
+    drag.value = pos
+    drag.origin = pos
+  }
+  const delta = (pos-drag.pos+90)%60-30
+  if (drag.origin !== null && Math.min(drag.origin,60-drag.origin)<0.5 && delta>0) drag.value=0
+  if (delta) drag.origin = null
+  drag.value = Math.min(60,Math.max(0,drag.value+delta))
+  drag.pos = pos
+  if (Math.round(drag.value)*minute !== countdown.left) setMinutes(Math.round(drag.value))
+}
+dial.onlostpointercapture = () => { drag = null }
+dial.onkeydown = event => {
+  if (countdown.deadline) return
+  const delta = {ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[event.key]
+  if (delta) {
+    event.preventDefault()
+    setMinutes(Math.ceil(countdown.left/minute)+delta)
+  }
+}
+window.addEventListener('storage',event => {
+  if (event.key === 'countdown') restoreCountdown()
+})
+document.addEventListener('visibilitychange', () => {
+  tick()
+  screenPower()
+})
+window.addEventListener('pageshow',restoreCountdown)
+restoreCountdown()
+selectMode(Boolean(countdown.deadline) || location.hash === '#timer')
+setInterval(tick,200)
 </script>
 </html>
