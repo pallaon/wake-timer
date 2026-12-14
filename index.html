@@ -32,9 +32,12 @@ label{padding:10px}
 #error{font-size:14px;color:#a43a17;min-height:20px}
 
 main{min-height:100svh}
-#install{background:none;color:#655844;font-size:14px;padding:15px 0 0}
-#guide p{line-height:1.65;text-align:left;word-break:keep-all}
+#install{display:flex;gap:10px;margin-top:16px}
+#install button{background:transparent;border:1px solid #d6c9b5;border-radius:15px;font-size:14px;padding:14px 2px;white-space:nowrap;color:#524535}
+#guide p{line-height:1.65;word-break:keep-all}
 #guide a{display:block;color:#72430d;padding:12px}
+#guide [hidden],#install[hidden]{display:none}
+#copyLink{margin:0 0 12px}
 @media(display-mode:standalone){#install{display:none}}
 </style>
 <main>
@@ -54,15 +57,17 @@ main{min-height:100svh}
 <p id="warning" role="alert" hidden>저장하지 못했어요. 다시 시도해 주세요.</p>
 <button id="action"></button>
 <button class="secondary" id="manual"></button>
-<button id="install">홈 화면에 추가 · 앱 다운로드</button>
+<div id="install">
+  <button id="iphone">아이폰용 설치</button>
+  <button id="android">안드로이드용 설치</button>
+</div>
 </main>
-<dialog id="guide">
-<h2>휴대폰에 설치</h2>
-<p><b>아이폰</b><br>Safari에서 이 링크를 열고 공유 → 홈 화면에 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜고 추가하세요.</p>
-<p><b>안드로이드</b><br>Chrome에서 메뉴(⋮) → 홈 화면에 추가 → 설치를 선택하세요.</p>
-<p>기록은 사용 중인 브라우저 또는 앱에만 저장돼요. 설치 후 앱에서 측정을 시작하세요.</p>
-<a href="./WakeTimer.apk" download>안드로이드 APK 다운로드</a>
-<button id="closeGuide">닫기</button>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle"></h2>
+  <p id="steps"></p>
+  <button class="secondary" id="copyLink">링크 복사</button>
+  <a id="apk" href="./WakeTimer.apk" download>안드로이드 APK 다운로드</a>
+  <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
 <form>
@@ -78,8 +83,49 @@ main{min-height:100svh}
 <script>
 const get = id => document.getElementById(id)
 const pad = n => String(n).padStart(2,'0')
-get('install').onclick = () => get('guide').showModal()
-get('closeGuide').onclick = () => get('guide').close()
+const guide = get('guide')
+const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|; wv\)/i.test(navigator.userAgent)
+let installPrompt = null
+if (navigator.standalone) get('install').hidden = true
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault()
+  installPrompt = event
+})
+window.addEventListener('appinstalled', () => {
+  installPrompt = null
+  get('install').hidden = true
+  guide.close()
+})
+function showSteps(iphone) {
+  const browser = iphone ? 'Safari' : 'Chrome'
+  const steps = iphone ? '공유(↑) → 홈 화면에 추가 → 추가' : '메뉴(⋮) → 홈 화면에 추가 → 설치'
+  get('guideTitle').textContent = iphone ? '아이폰용 설치' : '안드로이드용 설치'
+  get('steps').innerText = (inApp ? '링크를 복사해 ' + browser + '에서 열어 주세요.' : browser + '에서 아래 순서로 눌러 주세요.') + '\n' + steps
+  get('apk').hidden = iphone
+  get('copyLink').textContent = '링크 복사'
+  guide.showModal()
+}
+get('iphone').onclick = () => showSteps(true)
+get('android').onclick = async () => {
+  if (!installPrompt) return showSteps(false)
+  const request = installPrompt
+  installPrompt = null
+  try {
+    await request.prompt()
+  } catch {
+    showSteps(false)
+  }
+}
+get('copyLink').onclick = async () => {
+  const link = new URL('./', location.href).href
+  try {
+    await navigator.clipboard.writeText(link)
+    get('copyLink').textContent = '복사했어요'
+  } catch {
+    window.prompt('링크를 복사해 주세요.', link)
+  }
+}
+get('closeGuide').onclick = () => guide.close()
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js')
 const editor = get('editor')
 const form = editor.querySelector('form')
