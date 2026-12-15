@@ -123,6 +123,18 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
   #wake section:has(#clocks:not([hidden])) h1 {margin-top:10px}
   #clocks {margin-top:14px;padding:10px 0}
 }
+#updateCheck {
+  background:transparent;
+  color:#675b4d;
+  font-size:14px;
+  padding:13px 4px;
+  margin-top:8px;
+}
+#updateCheck.available {order:-1;margin:0 0 12px;background:#f5e9d7;color:#953c12}
+#updateInfo {line-height:1.6;word-break:keep-all}
+@media(orientation:landscape) and (min-width:550px){
+  .dialMode #updateCheck {display:none}
+}
 </style>
 <main>
 <header>기상 타이머 <span id="date"></span></header>
@@ -163,6 +175,7 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
 <button id="record" hidden>활동 저장</button>
 </div>
 </div>
+<button id="updateCheck" hidden>업데이트 확인</button>
 <div id="activities" hidden>
   <h2>활동 기록</h2>
   <table aria-label="시간순 활동 기록">
@@ -179,8 +192,14 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
-<a id="apkLink" href="./WakeTimer.apk?v=1.4" download>갤럭시 앱 업데이트 · APK 다운로드</a>
+<a id="apkLink" href="./WakeTimer.apk?v=1.5" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
+<dialog id="updateDialog" aria-labelledby="updateTitle">
+  <h2 id="updateTitle"></h2>
+  <p id="updateInfo"></p>
+  <button id="downloadUpdate">다운로드</button>
+  <button class="secondary" id="closeUpdate">닫기</button>
+</dialog>
 <dialog id="activityDialog" aria-labelledby="activityTitle">
 <form id="activityForm">
   <h2 id="activityTitle">활동 저장</h2>
@@ -196,7 +215,7 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk?v=1.4" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=1.5" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -213,6 +232,50 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
 <script>
 const get = id => document.getElementById(id)
 const pad = n => String(n).padStart(2,'0')
+const updateCheck = get('updateCheck')
+const updateDialog = get('updateDialog')
+let manualCheck = false
+function versionResult(code, label) {
+  updateCheck.disabled = false
+  const available = code > 0
+  updateCheck.classList.toggle('available',available)
+  updateCheck.textContent = available ? '새 버전 '+label+' 다운로드' : '업데이트 확인'
+  if (manualCheck || available) {
+    get('downloadUpdate').hidden = !available
+    get('closeUpdate').textContent = available ? '나중에' : '닫기'
+    if (available) {
+      get('updateTitle').textContent = '새 버전 '+label
+      get('updateInfo').textContent = '다운로드한 APK 파일을 열고 업데이트를 눌러 주세요.'
+    } else if (code === 0) {
+      get('updateTitle').textContent = '최신 버전이에요'
+      get('updateInfo').textContent = '현재 버전 '+label
+    } else {
+      get('updateTitle').textContent = '버전을 확인할 수 없어요'
+      get('updateInfo').textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.'
+    }
+    if (manualCheck && !updateDialog.open) updateDialog.showModal()
+  }
+  manualCheck = false
+}
+if (window.TimerStore?.checkUpdate) {
+  updateCheck.hidden = false
+  updateCheck.onclick = () => {
+    if (updateCheck.classList.contains('available')) {
+      updateDialog.showModal()
+      return
+    }
+    manualCheck = true
+    updateCheck.disabled = true
+    updateCheck.textContent = '버전 확인 중…'
+    window.TimerStore.checkUpdate()
+  }
+  get('downloadUpdate').onclick = () => {
+    updateDialog.close()
+    window.TimerStore.downloadUpdate()
+  }
+  get('closeUpdate').onclick = () => updateDialog.close()
+  window.TimerStore.checkUpdate()
+}
 const guide = get('guide')
 const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|; wv\)/i.test(navigator.userAgent)
 let installPrompt = null
