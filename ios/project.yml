@@ -4,8 +4,8 @@ options:
     iOS: "17.0"
 settings:
   base:
-    MARKETING_VERSION: "2.0"
-    CURRENT_PROJECT_VERSION: "8"
+    MARKETING_VERSION: "2.1"
+    CURRENT_PROJECT_VERSION: "9"
     SWIFT_VERSION: "5.0"
     WAKE_BUNDLE_ID: kr.personal.waketime.ios
     WAKE_APP_GROUP: group.$(WAKE_BUNDLE_ID)

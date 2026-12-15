@@ -156,11 +156,11 @@ main{width:min(100%,500px);padding:22px 20px 32px}
 header{font-size:18px;letter-spacing:-.04em}
 nav{background:var(--soft);margin-top:18px;position:sticky;top:6px;z-index:2}
 nav button, #date,#hint,#summary,#detail,#guide a,#apkLink,#timeline td:first-child,#clocks,#install button,#updateCheck{color:var(--muted)}
-nav button{padding:12px 0}
-nav button[aria-pressed=true],.periods button[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 2px 6px #47301516}
+nav button{padding:11px 0;font-size:15px;border-radius:13px}
+nav button[aria-pressed=true]{color:var(--on);background:var(--primary);box-shadow:0 2px 5px #47301515}
 button,#record{background:var(--primary);color:var(--on);border-radius:16px;font-size:16px}
 nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites button{background:transparent;color:var(--muted)}
-.secondary,#clocks,#activities th,.periods,#quick button{background:var(--soft);color:var(--ink)}
+.secondary,#clocks,#activities th,#quick button{background:var(--soft);color:var(--ink)}
 #clocks time{color:var(--ink)}
 #clocks #personal,.textButton,.editActivity,#sleepHint,#updateCheck.available,#legend b{color:var(--accent)}
 #clocks div+div,#activities td{border-color:var(--line)}
@@ -199,13 +199,7 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
 #controls{min-width:0;grid-template-columns:minmax(0,1fr)}
 #quick{margin-top:8px;gap:6px}
 #quick button,.periods button{padding:10px 2px;font-size:14px}
-#quick button[aria-pressed=true],#calendar button.selected{background:var(--primary);color:var(--on)}
-.periods{margin:18px 0 8px;border-radius:14px;padding:4px}
-.periods button{background:transparent;color:var(--muted);border-radius:10px}
-#prev,#next{font-size:26px;padding:4px;width:48px}
-#calendar{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:10px;font-size:12px;color:var(--muted)}
-#calendar button{padding:8px 0;font-size:14px;position:relative;font-weight:400}
-#calendar button.marked::after{content:"";position:absolute;bottom:2px;left:48%;width:4px;height:4px;background:#ee9432;border-radius:50%}
+#quick button[aria-pressed=true]{background:var(--primary);color:var(--on)}
 .metrics,.chart,#sessions article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
 .metrics,.chart{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted)}
 .metrics{justify-content:space-around;text-align:center}
@@ -237,7 +231,9 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
 #sessions .row span{font-size:13px}
 #preset{min-height:42px}
 #quick button{min-height:42px}
-#settings select{max-width:58%}
+.themePicker{position:relative}
+.themePicker::after{content:"";position:absolute;right:14px;top:40%;width:6px;height:6px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+#settings #theme{appearance:none;-webkit-appearance:none;padding-right:32px;min-width:102px;min-height:40px}
 #settings label,#settings .row{flex-wrap:wrap}
 #settings input[type=time]{max-width:56%}
 #reminders input{margin:0 4px}
@@ -246,6 +242,87 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
  .dialMode #controls{padding-top:56px}
  .dialMode #quick button{min-height:32px;padding:4px}
  .dialMode #preset{min-height:32px;padding:4px}
+}
+.periods{margin:10px 0 16px;gap:0;border-bottom:1px solid var(--line)}
+.periods button{border-radius:0;background:transparent;color:var(--muted);padding:12px 0;margin-bottom:-1px;border-bottom:2px solid transparent}
+.periods button[aria-pressed=true]{border-color:var(--primary);color:var(--primary);font-weight:750}
+.calendarPanel,.settingGroup{
+  background:var(--card);
+  box-shadow:0 4px 14px #6d471507;
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+.calendarPanel{padding:10px 12px 12px}
+.monthBar{display:flex;align-items:center;gap:4px}
+.datePicker,.timePicker{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.datePicker{margin-right:auto;padding:10px 5px;font-weight:750;font-size:17px}
+#selectedDay,#settings .timePicker input{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:pointer;margin:0;
+}
+.datePicker:focus-within,.timePicker:focus-within,#reminders label:focus-within{outline:2px solid var(--accent)}
+.datePicker::after,.timePicker::after,#prev::after,#next::after{
+  content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.7px 1.7px 0;
+  transform:rotate(45deg);margin-top:-3px
+}
+#prev,#next,#today{display:grid;place-items:center;height:40px;width:38px;padding:0;color:var(--ink);background:transparent}
+#prev::after,#next::after{width:8px;height:8px;margin:0}
+#prev::after{transform:rotate(135deg)}
+#next::after{transform:rotate(-45deg)}
+#today{background:var(--soft);font-size:13px;width:48px;height:32px;border-radius:11px}
+#calendar{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:3px;font-size:12px;color:var(--muted)}
+#calendar span{padding:8px 0;font-weight:600}
+#calendar button{height:40px;padding:0;font-size:14px;position:relative;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+#calendar button::before{content:"";position:absolute;inset:0;margin:auto;width:min(39px,100%);aspect-ratio:1;border-radius:50%;z-index:-1}
+#calendar button{isolation:isolate}
+[data-theme=dark] #calendar .sunday{color:#ff9580}
+[data-theme=dark] #calendar button.sunday.selected{color:var(--on)}
+button,input,label,select{-webkit-tap-highlight-color:transparent}
+#settings #reminders label:focus-within{outline:none}
+#settings #reminders label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.datePicker input::-webkit-calendar-picker-indicator,.timePicker input::-webkit-calendar-picker-indicator{
+ position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;cursor:pointer
+}
+#calendar .sunday{color:#c45d42}
+#calendar button[aria-current=date]{font-weight:750;color:var(--accent)}
+#calendar button[aria-current=date]::before{box-shadow:inset 0 0 0 1px #dc995b}
+#calendar button.selected{color:var(--on);font-weight:700}
+#calendar button.selected::before{background:var(--primary);box-shadow:none}
+#calendar button.marked::after{content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:#ee9432;border-radius:50%}
+#calendar button.selected.marked::after{background:var(--on)}
+#noRecords{font-size:14px;color:var(--muted);text-align:center;margin:30px 0}
+#settings h2{font-size:15px;margin:23px 0 10px 4px}
+.settingGroup{padding:0 15px}
+#settings .settingGroup>label,#settings .settingGroup>.row{min-height:60px;padding:10px 0;font-size:15px;font-weight:550}
+#settings .settingGroup>:last-child,#settings .settingGroup label:has(+ #clearBed[hidden]){border-bottom:none}
+.timePicker,#settings select{font-size:14px;font-weight:600;padding:10px 13px;background:var(--soft);color:var(--ink);border-radius:12px;border:0}
+.timePicker{min-width:102px;font-variant-numeric:tabular-nums}
+.timePicker::after{transform:rotate(-45deg);margin-top:0;opacity:.6}
+#settings #clearBed{padding:10px 0;color:var(--accent)}
+#settings #sound{
+  appearance:none;-webkit-appearance:none;background:#bdb9ae;border:none;
+  width:46px;height:28px;border-radius:14px;padding:3px;margin:0;cursor:pointer;
+}
+#sound::before{content:"";display:block;background:white;width:22px;height:22px;border-radius:50%;box-shadow:0 1px 4px #0002}
+#settings #sound:checked{background:#397657}
+#sound:checked::before{transform:translateX(18px)}
+#settings #reminders label{
+  position:relative;display:inline-flex;justify-content:center;font-weight:600;
+  border-radius:12px;font-size:13px;background:var(--soft);color:var(--muted);padding:10px;
+}
+#settings #reminders input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#settings #reminders label:has(:checked){background:var(--primary);color:var(--on)}
+#alarmInfo{margin:10px 0 0}
+#alarmInfo:empty{display:none}
+#settings #alarmSettings{padding:10px 0 14px;text-align:left;font-size:14px}
+#settings #alarmInfo:has(+ button[hidden]){margin-bottom:12px}
+#favorites button{background:var(--card);color:var(--ink);border-radius:20px;padding:9px 13px;margin-bottom:4px}
+#favoriteForm{margin-top:5px}
+#favoriteForm button{border-radius:12px}
+@media(max-width:360px){
+  .settingGroup{padding:0 10px}
+  #settings #reminders label{padding:10px 6px}
+  #prev,#next{width:30px}
+  .datePicker{font-size:15px}
 }
 </style>
 <main>
@@ -300,8 +377,15 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
   <div class="pair periods">
     <button data-period="day">일간</button><button data-period="week">주간</button><button data-period="month">월간</button>
   </div>
-  <div class="row"><button id="prev" aria-label="이전 기간">‹</button><input type="date" id="selectedDay" aria-label="기록 날짜"><button id="next" aria-label="다음 기간">›</button></div>
-  <div id="calendar"></div>
+  <div class="calendarPanel">
+    <div class="monthBar">
+      <label class="datePicker"><span id="monthLabel"></span><input type="date" id="selectedDay" aria-label="기록 날짜"></label>
+      <button id="today">오늘</button>
+      <button id="prev" aria-label="이전 기간"></button>
+      <button id="next" aria-label="다음 기간"></button>
+    </div>
+    <div id="calendar"></div>
+  </div>
   <h2 id="rangeTitle"></h2>
   <p id="noRecords" hidden>이 기간에 저장된 기록이 없어요.</p>
   <div id="stats">
@@ -313,15 +397,19 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
 </div>
 <div id="settings" hidden>
   <h2>하루 기준</h2>
-  <label>내 시계 기상 시각<input id="baseTime" type="time" required></label>
-  <label>목표 취침 시각<input id="bedTime" type="time"></label>
+  <div class="settingGroup">
+  <label>내 시계 기상 시각<span class="timePicker"><span id="baseTimeLabel"></span><input id="baseTime" type="time" required></span></label>
+  <label>목표 취침 시각<span class="timePicker"><span id="bedTimeLabel"></span><input id="bedTime" type="time"></span></label>
   <button class="textButton" id="clearBed">취침 목표 해제</button>
+  </div>
   <h2>알림과 화면</h2>
-  <label>타이머 종료 알림<input id="sound" type="checkbox"></label>
+  <div class="settingGroup">
+  <label>타이머 종료 알림<input id="sound" type="checkbox" role="switch"></label>
   <div class="row">기상 후 알림<div id="reminders"></div></div>
   <p id="alarmInfo" role="status"></p>
   <button class="textButton" id="alarmSettings" hidden>휴대폰 알림 설정</button>
-  <label>화면 테마<select id="theme"><option value="auto">기기 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></label>
+  <label>화면 테마<span class="themePicker"><select id="theme"><option value="auto">기기 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></span></label>
+  </div>
   <h2>자주 쓰는 활동</h2>
   <div id="favorites"></div>
   <form id="favoriteForm" class="pair"><input type="text" id="favorite" maxlength="40" placeholder="활동 이름" aria-label="새 활동 이름" required><button>추가</button></form>
@@ -348,7 +436,7 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
-<a id="apkLink" href="./WakeTimer.apk?v=2.0" download>갤럭시 앱 업데이트 · APK 다운로드</a>
+<a id="apkLink" href="./WakeTimer.apk?v=2.1" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
 <dialog id="confirmDialog">
 <h2 id="confirmTitle"></h2><p id="confirmText"></p>
@@ -381,7 +469,7 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk?v=2.0" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=2.1" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -655,13 +743,24 @@ function shiftPeriod(direction) {
   return dayShift(selected,direction*(period === 'day' ? 1 : 7))
 }
 function navigatePeriod(direction) {
-  selected = shiftPeriod(direction)
+  if (period === 'day') {
+    const target = new Date(selected.getFullYear(),selected.getMonth()+direction,1)
+    const lastDay = new Date(target.getFullYear(),target.getMonth()+1,0).getDate()
+    target.setDate(Math.min(selected.getDate(),lastDay))
+    selected = target
+  } else {
+    selected = shiftPeriod(direction)
+  }
+  renderHistory()
+}
+get('today').onclick = () => {
+  selected = new Date()
   renderHistory()
 }
 get('prev').onclick = () => navigatePeriod(-1)
 get('next').onclick = () => navigatePeriod(1)
 get('selectedDay').onchange = event => {
-  if (!event.target.value) return
+  if (!event.target.value) return renderHistory()
   selected = new Date(event.target.value+'T12:00')
   renderHistory()
 }
@@ -678,11 +777,15 @@ function calendar(entries) {
   if (grid.hidden) return
   const marks = new Set(entries.map(entry=>dayKey(entry.start)))
   const date = new Date(selected.getFullYear(),selected.getMonth(),1)
-  for (const label of '일월화수목금토') element('span',label,grid)
+  for (const label of '일월화수목금토') element('span',label,grid,label==='일' ? 'sunday' : '')
+  const today = dayKey(Date.now())
   while (date.getMonth() === selected.getMonth()) {
     const key = dayKey(date)
     const cell = element('button',date.getDate(),grid)
     if (date.getDate() === 1) cell.style.gridColumnStart = date.getDay()+1
+    if (key === today) cell.setAttribute('aria-current','date')
+    cell.classList.toggle('sunday',date.getDay()===0)
+    cell.setAttribute('aria-pressed',key === dayKey(selected))
     cell.classList.toggle('marked',marks.has(key))
     cell.classList.toggle('selected',key === dayKey(selected))
     cell.setAttribute('aria-label',key+(marks.has(key) ? ' 기록 있음' : ''))
@@ -754,11 +857,17 @@ function renderHistory() {
   const entries = allSessions().sort((a,b)=>a.start-b.start)
   calendar(entries)
   get('selectedDay').value = dayKey(selected)
+  get('monthLabel').textContent = selected.getFullYear()+'년 '+(selected.getMonth()+1)+'월'
+  const unit = period === 'week' ? '주' : '달'
+  get('prev').setAttribute('aria-label','이전 '+unit)
+  get('next').setAttribute('aria-label','다음 '+unit)
   for (const tab of document.querySelectorAll('[data-period]')) tab.setAttribute('aria-pressed',tab.dataset.period===period)
   const [first,last] = range(selected)
   const previous = range(shiftPeriod(-1))[0]
   const visible = entries.filter(item=>item.start>=first && item.start<last)
-  get('rangeTitle').textContent = dayKey(first)+(period === 'day' ? '' : ' ~ '+dayKey(dayShift(last,-1)))
+  const shortDate = date => (date.getMonth()+1)+'월 '+date.getDate()+'일'
+  get('rangeTitle').textContent = period === 'day' ? shortDate(first)+' '+'일월화수목금토'[first.getDay()]+'요일'
+    : period === 'week' ? shortDate(first)+' – '+shortDate(dayShift(last,-1)) : '이달의 기록'
   get('noRecords').hidden = visible.length>0
   get('stats').hidden = !visible.length
   const list = get('sessions')
@@ -1282,6 +1391,11 @@ function applyOptions() {
   applyTheme()
   get('baseLabel').textContent = '내 시계 · '+options.baseTime+' 기상'
   for (const key of ['baseTime','bedTime','theme']) get(key).value = options[key]
+  for (const key of ['baseTime','bedTime']) {
+    const value = options[key]
+    get(key+'Label').textContent = value ? clockLabel(...value.split(':').map(Number)) : '설정하기'
+  }
+  get('clearBed').hidden = !options.bedTime
   get('sound').checked = options.sound
   for (const input of get('reminders').querySelectorAll('input')) {
     input.checked = options.reminders.includes(Number(input.value))
