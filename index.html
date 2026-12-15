@@ -86,6 +86,20 @@ nav button[aria-pressed=true]{background:#fffefa;color:#30342a;box-shadow:0 2px 
 #timeline td:first-child{font-size:13px;color:#695c4d;white-space:pre-line}
 #activities td{border-radius:0!important}
 #totals td:last-child{font-weight:700}
+#timeline td:nth-child(2){padding-block:0}
+.editActivity {
+  background:transparent;
+  color:#814516;
+  font:inherit;
+  font-weight:600;
+  text-align:left;
+  padding:10px 0;
+  min-height:44px;
+  overflow-wrap:anywhere;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-color:#d8b590;
+}
 #activityName{font-size:18px;text-align:left;padding:14px;margin:0 0 16px}
 #summary{color:#695c4d}
 #nameError{color:#a43a17}
@@ -179,7 +193,7 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
 <div id="activities" hidden>
   <h2>활동 기록</h2>
   <table aria-label="시간순 활동 기록">
-    <thead><tr><th>시간대</th><th>활동</th><th>측정 시간</th></tr></thead>
+    <thead><tr><th>시간대</th><th>활동 · 편집</th><th>측정 시간</th></tr></thead>
     <tbody id="timeline"></tbody>
   </table>
   <table>
@@ -192,7 +206,7 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
-<a id="apkLink" href="./WakeTimer.apk?v=1.5" download>갤럭시 앱 업데이트 · APK 다운로드</a>
+<a id="apkLink" href="./WakeTimer.apk?v=1.6" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
 <dialog id="updateDialog" aria-labelledby="updateTitle">
   <h2 id="updateTitle"></h2>
@@ -215,7 +229,7 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk?v=1.5" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=1.6" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -448,7 +462,7 @@ function durationText(ms) {
 
 function addRow(body, cells) {
   const row = body.insertRow()
-  for (const value of cells) row.insertCell().textContent = value
+  for (const value of cells) row.insertCell().append(value)
 }
 function renderActivities() {
   const records = timer?.activities || []
@@ -466,7 +480,12 @@ function renderActivities() {
     const day = date => (date.getMonth()+1)+'/'+date.getDate()
     const date = start.toDateString() === new Date(timer.start).toDateString() ? '' : day(start)+'\n'
     const range = date+clock(start)+' – '+(nextDay ? '\n'+day(end)+' ' : '')+clock(end)
-    addRow(timeline,[range,item.name,durationText(item.ms)])
+    const edit = document.createElement('button')
+    edit.className = 'editActivity'
+    edit.textContent = item.name
+    edit.setAttribute('aria-label',range+' '+item.name+' 이름 수정')
+    edit.onclick = () => openActivity(item)
+    addRow(timeline,[range,edit,durationText(item.ms)])
     const group = grouped.get(item.name) || {count:0,ms:0}
     group.count++
     group.ms += item.ms
@@ -497,18 +516,28 @@ function snapshot() {
   return {id:countdown.run.id,start:countdown.run.start,end,ms:countdown.duration-left}
 }
 let draft
+let editingWake
 let resumeAfterCancel = false
 get('record').onclick = () => {
   if (!linkedRun()) return
   resumeAfterCancel = Boolean(countdown.deadline && running())
   if (resumeAfterCancel) pauseDial()
-  draft = running() ? snapshot() : timer.pending
-  get('summary').textContent = durationText(draft.ms)+' 측정'
-  activityName.value = ''
+  openActivity(running() ? snapshot() : timer.pending)
+}
+function openActivity(item) {
+  draft = item
+  editingWake = wakeId()
+  const editing = item.name !== undefined
+  get('activityTitle').textContent = editing ? '활동 이름 수정' : '활동 저장'
+  get('summary').textContent = editing
+    ? stamp(item.start)+' – '+stamp(item.end)+' · '+durationText(item.ms)
+    : durationText(item.ms)+' 측정'
+  activityName.value = item.name ?? ''
   get('nameError').textContent = '활동 이름을 입력해 주세요.'
   get('nameError').hidden = true
   activityDialog.showModal()
   activityName.focus()
+  activityName.select()
 }
 get('discardName').onclick = () => activityDialog.close()
 activityDialog.onclose = () => {
@@ -521,11 +550,29 @@ get('activityForm').onsubmit = event => {
   event.preventDefault()
   const name = activityName.value.trim().normalize('NFC')
   if (!name) {
+    get('nameError').textContent = '활동 이름을 입력해 주세요.'
     get('nameError').hidden = false
     activityName.focus()
     return
   }
   restore()
+  if (draft.name !== undefined) {
+    const index = timer?.activities?.findIndex(item => item.id === draft.id)
+    if (wakeId() !== editingWake || index == null || index < 0 || timer.activities[index].name !== draft.name) {
+      get('nameError').textContent = '기록이 변경됐어요. 닫고 다시 선택해 주세요.'
+      get('nameError').hidden = false
+      return
+    }
+    const activities = [...timer.activities]
+    activities[index] = {...activities[index],name}
+    if (save({...timer,activities})) {
+      activityDialog.close()
+    } else {
+      get('nameError').textContent = '저장하지 못했어요. 다시 시도해 주세요.'
+      get('nameError').hidden = false
+    }
+    return
+  }
   if (!linkedRun() || countdown.run.id !== draft.id || (!running() && timer.pending?.id !== draft.id)) {
     resumeAfterCancel = false
     activityDialog.close()
