@@ -73,7 +73,90 @@ public class MainActivity extends Activity {
         });
     }
 
+    private android.webkit.ValueCallback<Uri[]> fileCallback;
+    private String exportData;
+
+    private void alertStatus() {
+        boolean allowed = getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+        String message = !allowed ? "알림 권한을 허용해 주세요." :
+                TimerAlerts.exact(this) ? "휴대폰 알림이 켜져 있어요." : "정확한 알람 권한을 허용하면 알림 지연을 줄일 수 있어요.";
+        view.evaluateJavascript("window.alertStatus && alertStatus(" + JSONObject.quote(message) +
+                "," + allowed + "," + TimerAlerts.exact(this) + ")", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        alertStatus();
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        if (code == 10 && fileCallback != null) {
+            fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
+            fileCallback = null;
+        }
+        if (code == 11 && exportData != null) {
+            String json = exportData;
+            exportData = null;
+            if (uri == null) return;
+            try (java.io.OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
+                if (output == null) throw new IOException();
+                output.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                Toast.makeText(this, "백업 저장 완료", Toast.LENGTH_SHORT).show();
+            } catch (IOException | SecurityException error) {
+                Toast.makeText(this, "백업을 저장할 수 없어요.", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
     public final class TimerStore {
+        @JavascriptInterface
+        public void schedule(String json) {
+            runOnUiThread(() -> {
+                TimerAlerts.schedule(MainActivity.this, json);
+                if (!"[]".equals(json) && android.os.Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                        android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                        !getPreferences(MODE_PRIVATE).getBoolean("asked", false)) {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("asked", true).apply();
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+                }
+                alertStatus();
+            });
+        }
+
+        @JavascriptInterface
+        public void alarmSettings() {
+            runOnUiThread(() -> {
+                boolean allowed = getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+                Intent intent = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                if (allowed && !TimerAlerts.exact(MainActivity.this)) {
+                    intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:" + getPackageName()));
+                }
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException error) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName())));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void exportFile(String json) {
+            runOnUiThread(() -> {
+                exportData = json;
+                Intent pick = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
+                        .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "wake-backup.json");
+                startActivityForResult(pick, 11);
+            });
+        }
+
         @JavascriptInterface
         public void checkUpdate() {
             runOnUiThread(MainActivity.this::checkVersion);
@@ -129,6 +212,17 @@ public class MainActivity extends Activity {
         view.getSettings().setDomStorageEnabled(true);
         view.getSettings().setAllowFileAccess(false);
         view.getSettings().setAllowContentAccess(false);
+        view.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView browser, android.webkit.ValueCallback<Uri[]> callback,
+                    FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json"), 10);
+                return true;
+            }
+        });
         view.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView browser, android.webkit.WebResourceRequest request) {
@@ -144,6 +238,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         view.onResume();
+        alertStatus();
         if (lastCheck > 0 && android.os.SystemClock.elapsedRealtime() - lastCheck > 3600000L) {
             checkVersion();
         }

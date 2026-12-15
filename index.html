@@ -149,13 +149,114 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
 @media(orientation:landscape) and (min-width:550px){
   .dialMode #updateCheck {display:none}
 }
+:root{--paper:#fffaf1;--ink:#29362f;--muted:#746650;--line:#eadecb;--card:#fffefb;--soft:#f4ebdc;--accent:#994319;--primary:#283d32;--on:#fff}
+:root[data-theme=dark]{color-scheme:dark;--paper:#171c19;--ink:#faf3e8;--muted:#cec1ae;--line:#424b43;--card:#242d27;--soft:#323d34;--accent:#ffb574;--primary:#ffca83;--on:#222b24}
+body,dialog{background:var(--paper);color:var(--ink);letter-spacing:-.02em}
+main{width:min(100%,500px);padding:22px 20px 32px}
+header{font-size:18px;letter-spacing:-.04em}
+nav{background:var(--soft);margin-top:18px;position:sticky;top:6px;z-index:2}
+nav button, #date,#hint,#summary,#detail,#guide a,#apkLink,#timeline td:first-child,#clocks,#install button,#updateCheck{color:var(--muted)}
+nav button{padding:12px 0}
+nav button[aria-pressed=true],.periods button[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 2px 6px #47301516}
+button,#record{background:var(--primary);color:var(--on);border-radius:16px;font-size:16px}
+nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites button{background:transparent;color:var(--muted)}
+.secondary,#clocks,#activities th,.periods,#quick button{background:var(--soft);color:var(--ink)}
+#clocks time{color:var(--ink)}
+#clocks #personal,.textButton,.editActivity,#sleepHint,#updateCheck.available,#legend b{color:var(--accent)}
+#clocks div+div,#activities td{border-color:var(--line)}
+#clocks{margin-top:18px}
+#sleepHint,#alarmInfo,#backupInfo,#comparison,small{font-size:13px;line-height:1.6;word-break:keep-all}
+#sleepHint{margin:12px 0 0}
+#elapsed{font-size:clamp(44px,15vw,70px)}
+#wake section{padding:24px 0}
+#wake svg{width:44%}
+[data-theme=dark] svg path:nth-last-child(2){stroke:#f9d49a}
+.pair,.row,#settings label,#timeFields label{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pair .secondary{margin:0}
+.pair button{padding:15px 4px}
+.textButton{padding:13px 4px;font-size:15px}
+#addActivity{margin-top:12px;border:1px dashed var(--line)}
+#activities{margin-top:20px}
+#activities h2{font-size:17px}
+#history,#settings{text-align:left}
+#settings h2,#history h2{font-size:17px;margin:24px 0 12px}
+#settings label,#settings .row,#timeFields label{font-size:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+#settings label:has(input[type=checkbox]){cursor:pointer}
+#settings input,#timeFields input,select,#selectedDay,#activityName,#time{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-width:0;padding:10px}
+#time{font-size:32px}
+#settings input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent)}
+#timeFields input{width:82%;font-size:14px}
+#timeFields small{display:block;color:var(--muted);margin:10px 0 16px}
+#settings #clearBed{text-align:right;font-size:13px;padding:6px 0}
+#settings p{color:var(--muted)}
+#settings #reminders,#favorites{display:flex;flex-wrap:wrap;gap:6px}
+#settings #reminders label{border:0;gap:2px}
+#favorites button{width:auto;border:1px solid var(--line);padding:8px 12px;margin-bottom:6px;overflow-wrap:anywhere;font-size:14px}
+#favoriteForm input{flex:1;margin:0;text-align:left}
+#favoriteForm button{width:72px;padding:11px}
+#delete,#nameError,#error{color:#cc523c}
+#preset{width:100%;max-width:100%;text-align:center;font-size:14px}
+#controls{min-width:0;grid-template-columns:minmax(0,1fr)}
+#quick{margin-top:8px;gap:6px}
+#quick button,.periods button{padding:10px 2px;font-size:14px}
+#quick button[aria-pressed=true],#calendar button.selected{background:var(--primary);color:var(--on)}
+.periods{margin:18px 0 8px;border-radius:14px;padding:4px}
+.periods button{background:transparent;color:var(--muted);border-radius:10px}
+#prev,#next{font-size:26px;padding:4px;width:48px}
+#calendar{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:10px;font-size:12px;color:var(--muted)}
+#calendar button{padding:8px 0;font-size:14px;position:relative;font-weight:400}
+#calendar button.marked::after{content:"";position:absolute;bottom:2px;left:48%;width:4px;height:4px;background:#ee9432;border-radius:50%}
+.metrics,.chart,#sessions article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.metrics,.chart{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted)}
+.metrics{justify-content:space-around;text-align:center}
+.metrics strong{display:block;color:var(--ink);font-size:17px;margin-top:5px}
+#donut{position:relative;width:36%;flex:none;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate}
+#donut:before{content:"";position:absolute;inset:13%;border-radius:50%;background:var(--card);z-index:-1}
+#donut strong{font-size:18px;color:var(--ink)}
+#legend{flex:1;min-width:0}
+#legend div{margin:6px 0;overflow-wrap:anywhere}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#legend b{display:block;margin-left:14px}
+#sessions article{font-size:14px;line-height:1.7}
+#sessions button{width:auto;overflow-wrap:anywhere}
+#sessions .row span{flex:none;color:var(--muted)}
+#sessions p{margin:0}
+#warning{color:#c34423}
+#confirmText{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-height:740px){#dial{width:min(100%,36svh)} #controls{gap:7px}}
+@media(orientation:landscape) and (min-width:550px){
+  .dialMode nav{top:0}
+  .dialMode #controls{padding-top:62px}
+  .dialMode #dial{width:min(51%,90svh)}
+  .dialMode #digits{font-size:min(13vh,9vw)}
+}
+#toggle{color:white}
+#notice{background:var(--soft);padding:12px;border-radius:14px;margin-top:12px}
+#legend small{display:block;margin-left:14px}
+#sessions .row{flex-wrap:wrap;gap:0}
+#sessions .row span{font-size:13px}
+#preset{min-height:42px}
+#quick button{min-height:42px}
+#settings select{max-width:58%}
+#settings label,#settings .row{flex-wrap:wrap}
+#settings input[type=time]{max-width:56%}
+#reminders input{margin:0 4px}
+#history .row input{max-width:68%}
+@media(orientation:landscape) and (max-height:440px){
+ .dialMode #controls{padding-top:56px}
+ .dialMode #quick button{min-height:32px;padding:4px}
+ .dialMode #preset{min-height:32px;padding:4px}
+}
 </style>
 <main>
 <header>기상 타이머 <span id="date"></span></header>
 <nav aria-label="타이머 선택">
-<button id="wakeTab" aria-pressed="true">기상 시간</button>
-<button id="dialTab" aria-pressed="false">원형 타이머</button>
+<button id="wakeTab" aria-pressed="true">홈</button>
+<button id="dialTab" aria-pressed="false">타이머</button>
+<button id="historyTab" aria-pressed="false">기록</button>
+<button id="settingsTab" aria-pressed="false">설정</button>
 </nav>
+<div id="notice" role="status" hidden></div>
 <div id="wake">
 <section>
 <svg viewBox="0 0 240 156" aria-hidden="true">
@@ -170,16 +271,22 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
 <p id="detail"></p>
 <div id="clocks" hidden>
   <div>현재 시각<time id="actual"></time></div>
-  <div>내 시계 · 7시 기상<time id="personal"></time></div>
+  <div><span id="baseLabel">내 시계</span><time id="personal"></time></div>
 </div>
+<p id="sleepHint" hidden></p>
 </section>
 <p id="warning" role="alert" hidden>저장하지 못했어요. 다시 시도해 주세요.</p>
-<button id="action"></button>
-<button class="secondary" id="manual"></button>
+<button id="undo" class="textButton" hidden>측정 종료 취소</button>
+<div class="pair"><button id="action"></button>
+<button class="secondary" id="manual"></button></div>
 </div>
 <div id="countdown" hidden>
 <canvas id="dial" width="1000" height="1000" role="slider" aria-label="타이머 설정 (분)" aria-valuemin="1" aria-valuemax="60" tabindex="0"></canvas>
 <div id="controls">
+<div id="presets">
+  <select id="preset" aria-label="자동 저장할 활동"><option value="">활동 선택 · 종료 후 직접 저장</option></select>
+  <div id="quick" class="pair"></div>
+</div>
 <div id="digits" role="timer"></div>
 <div id="hint" role="status"></div>
 <div id="buttons">
@@ -189,7 +296,42 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
 <button id="record" hidden>활동 저장</button>
 </div>
 </div>
-<button id="updateCheck" hidden>업데이트 확인</button>
+<div id="history" hidden>
+  <div class="pair periods">
+    <button data-period="day">일간</button><button data-period="week">주간</button><button data-period="month">월간</button>
+  </div>
+  <div class="row"><button id="prev" aria-label="이전 기간">‹</button><input type="date" id="selectedDay" aria-label="기록 날짜"><button id="next" aria-label="다음 기간">›</button></div>
+  <div id="calendar"></div>
+  <h2 id="rangeTitle"></h2>
+  <p id="noRecords" hidden>이 기간에 저장된 기록이 없어요.</p>
+  <div id="stats">
+    <div class="metrics"><div>평균 기상<strong id="avgWake"></strong></div><div>하루 평균 깨어 있던 시간<strong id="avgTime"></strong></div></div>
+    <div class="chart"><div id="donut"><strong id="percent"></strong>기록률</div><div id="legend"></div></div>
+    <p id="comparison"></p>
+    <div id="sessions"></div>
+  </div>
+</div>
+<div id="settings" hidden>
+  <h2>하루 기준</h2>
+  <label>내 시계 기상 시각<input id="baseTime" type="time" required></label>
+  <label>목표 취침 시각<input id="bedTime" type="time"></label>
+  <button class="textButton" id="clearBed">취침 목표 해제</button>
+  <h2>알림과 화면</h2>
+  <label>타이머 종료 알림<input id="sound" type="checkbox"></label>
+  <div class="row">기상 후 알림<div id="reminders"></div></div>
+  <p id="alarmInfo" role="status"></p>
+  <button class="textButton" id="alarmSettings" hidden>휴대폰 알림 설정</button>
+  <label>화면 테마<select id="theme"><option value="auto">기기 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></label>
+  <h2>자주 쓰는 활동</h2>
+  <div id="favorites"></div>
+  <form id="favoriteForm" class="pair"><input type="text" id="favorite" maxlength="40" placeholder="활동 이름" aria-label="새 활동 이름" required><button>추가</button></form>
+  <h2>기록 관리</h2>
+  <div class="pair"><button id="export">백업 저장</button><button id="import" class="secondary">복원</button></div>
+  <input type="file" id="backupFile" accept=".json,application/json" hidden>
+  <p id="backupInfo" role="status">기상 기록과 설정을 파일로 보관할 수 있어요.</p>
+  <button id="updateCheck" hidden>업데이트 확인</button>
+</div>
+<button id="addActivity" class="textButton" hidden>＋ 활동 직접 추가</button>
 <div id="activities" hidden>
   <h2>활동 기록</h2>
   <table aria-label="시간순 활동 기록">
@@ -206,8 +348,12 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
-<a id="apkLink" href="./WakeTimer.apk?v=1.6" download>갤럭시 앱 업데이트 · APK 다운로드</a>
+<a id="apkLink" href="./WakeTimer.apk?v=2.0" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
+<dialog id="confirmDialog">
+<h2 id="confirmTitle"></h2><p id="confirmText"></p>
+<button id="confirmYes">확인</button><button class="secondary" id="confirmNo">취소</button>
+</dialog>
 <dialog id="updateDialog" aria-labelledby="updateTitle">
   <h2 id="updateTitle"></h2>
   <p id="updateInfo"></p>
@@ -220,16 +366,22 @@ main:has(#activities:not([hidden])) #wake h1{margin-top:8px}
   <p id="summary"></p>
   <input type="text" id="activityName" list="names" maxlength="40" placeholder="활동 이름" aria-label="활동 이름" required>
   <datalist id="names"></datalist>
+  <div id="timeFields">
+    <label>시작<input type="datetime-local" id="from" step="1"></label>
+    <label>종료<input type="datetime-local" id="to" step="1"></label>
+    <small>시간을 바꾸면 시작부터 종료까지를 측정 시간으로 계산해요.</small>
+  </div>
   <p id="nameError" hidden role="alert">활동 이름을 입력해 주세요.</p>
   <button type="submit">저장</button>
   <button type="button" class="secondary" id="discardName">취소</button>
+  <button type="button" id="delete" class="textButton">활동 삭제</button>
 </form>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk?v=1.6" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=2.0" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -253,6 +405,8 @@ function versionResult(code, label) {
   updateCheck.disabled = false
   const available = code > 0
   updateCheck.classList.toggle('available',available)
+  if (available) document.querySelector('main').prepend(updateCheck)
+  else get('settings').append(updateCheck)
   updateCheck.textContent = available ? '새 버전 '+label+' 다운로드' : '업데이트 확인'
   if (manualCheck || available) {
     get('downloadUpdate').hidden = !available
@@ -346,6 +500,285 @@ const store = window.TimerStore || {
   }
 }
 let timer = null
+const defaults = {
+  baseTime:'07:00', bedTime:'', theme:'auto', sound:true,
+  reminders:[], favorites:['공부','업무','운동','독서']
+}
+let options = {...defaults}
+let page = 'home'
+let period = 'day'
+let selected = new Date()
+let confirmAction
+let lastReminder = 0
+let initialized = false
+const darkSystem = matchMedia('(prefers-color-scheme: dark)')
+function applyTheme() {
+  const dark = options.theme === 'dark' || options.theme === 'auto' && darkSystem.matches
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#171c19' : '#fffaf1'
+}
+darkSystem.addEventListener('change',applyTheme)
+function dayKey(time) {
+  const date = new Date(time)
+  return [date.getFullYear(),pad(date.getMonth()+1),pad(date.getDate())].join('-')
+}
+function localTime(time) {
+  const date = new Date(time)
+  return dayKey(time)+'T'+clock(date)+':'+pad(date.getSeconds())
+}
+function minutesOf(value) {
+  const [h,m] = value.split(':').map(Number)
+  return h*60+m
+}
+function wakeKey(session) {
+  return session.id ?? session.start
+}
+function allSessions() {
+  return timer ? [...(timer.history || []),timer] : []
+}
+function confirmChange(title, text, action) {
+  get('confirmTitle').textContent = title
+  get('confirmText').textContent = text
+  confirmAction = action
+  get('confirmDialog').showModal()
+}
+get('confirmNo').onclick = () => get('confirmDialog').close()
+get('confirmYes').onclick = () => {
+  get('confirmDialog').close()
+  confirmAction()
+}
+function saveSession(session) {
+  if (wakeKey(session) === wakeId()) return save(session)
+  const history = timer.history.map(old => wakeKey(old) === wakeKey(session) ? session : old)
+  return save({...timer,history})
+}
+function showError(message) {
+  get('nameError').textContent = message
+  get('nameError').hidden = false
+}
+function commitActivity(remove=false) {
+  const name = activityName.value.trim().normalize('NFC')
+  if (!name && !remove) return showError('활동 이름을 입력해 주세요.')
+  restore()
+  const session = allSessions().find(entry => wakeKey(entry) === editingWake)
+  if (!session) return showError('기록을 다시 선택해 주세요.')
+  const records = [...(session.activities || [])]
+  const index = records.findIndex(record => record.id === draft.id)
+  if (draft.name !== undefined && (index < 0 || JSON.stringify(records[index]) !== JSON.stringify(draft))) {
+    return showError('기록이 변경됐어요. 다시 선택해 주세요.')
+  }
+  if (remove) {
+    if (!draft.name || index<0) return
+    records.splice(index,1)
+  } else {
+    let {start,end,ms} = draft
+    const changed = draft.manual || get('from').value !== get('from').dataset.original ||
+      get('to').value !== get('to').dataset.original
+    if (changed) {
+      start = new Date(get('from').value).getTime()
+      end = new Date(get('to').value).getTime()
+      if (!(start < end)) return showError('종료 시각은 시작 시각보다 늦어야 해요.')
+      if (start < session.start || end > (session.end ?? Date.now())) {
+        return showError('기상부터 측정 종료 또는 현재 시각 사이로 입력해 주세요.')
+      }
+      if (records.some(record => record.id !== draft.id && record.start < end && record.end > start)) {
+        return showError('다른 활동과 시간이 겹쳐요.')
+      }
+      if (running() && wakeId() === editingWake && linkedRun() && draft.id !== countdown.run.id &&
+          end > countdown.run.start && start < (countdown.stopped || Date.now())) {
+        return showError('저장 대기 중인 타이머와 시간이 겹쳐요.')
+      }
+      ms = end-start
+    }
+    const item = {id:draft.id,name,start,end,ms}
+    if (index >= 0) records[index] = item
+    else records.push(item)
+  }
+  const fromTimer = !draft.manual && draft.name === undefined
+  if (fromTimer && (!linkedRun() || countdown.run.id !== draft.id || (!running() && timer.pending?.id !== draft.id))) {
+    return showError('이미 처리된 측정이에요.')
+  }
+  if (!saveSession({...session,activities:records,pending:fromTimer ? null : session.pending})) {
+    return showError('기록을 저장할 수 없어요.')
+  }
+  resumeAfterCancel = false
+  activityDialog.close()
+  if (remove && countdown.run?.id === draft.id && countdown.left === 0) {
+    setMinutes(countdown.duration/minute)
+  }
+  if (fromTimer) {
+    setMinutes(countdown.duration/minute)
+    selectMode(false)
+    get('activities').scrollIntoView({block:'nearest'})
+  }
+}
+function addManual(session) {
+  const end = session.end ?? Date.now()
+  const start = Math.max(Math.ceil(session.start/1000)*1000,end-30*minute)
+  openActivity({id:Date.now(),manual:true,start,end,ms:end-start},session)
+}
+get('addActivity').onclick = () => addManual(timer)
+get('delete').onclick = () => confirmChange('활동 삭제',draft.name+' 기록을 삭제할까요?',()=>commitActivity(true))
+get('undo').onclick = () => {
+  if (timer?.end) save({...timer,end:null,pending:null})
+}
+
+function element(tag, text, parent, className) {
+  const node = document.createElement(tag)
+  if (text !== undefined) node.textContent = text
+  if (className) node.className = className
+  parent.append(node)
+  return node
+}
+function shortDuration(ms) {
+  if (!ms) return '0분'
+  if (ms < minute) return durationText(ms)
+  return durationText(Math.floor(ms/minute)*minute)
+}
+function dayShift(date, count) {
+  const next = new Date(date)
+  next.setDate(next.getDate()+count)
+  return next
+}
+function range(date) {
+  const first = new Date(date.getFullYear(),date.getMonth(),date.getDate())
+  if (period === 'day') return [first,dayShift(first,1)]
+  if (period === 'week') {
+    const monday = dayShift(first,-((first.getDay()+6)%7))
+    return [monday,dayShift(monday,7)]
+  }
+  first.setDate(1)
+  return [first,new Date(first.getFullYear(),first.getMonth()+1,1)]
+}
+function shiftPeriod(direction) {
+  if (period === 'month') return new Date(selected.getFullYear(),selected.getMonth()+direction,1)
+  return dayShift(selected,direction*(period === 'day' ? 1 : 7))
+}
+function navigatePeriod(direction) {
+  selected = shiftPeriod(direction)
+  renderHistory()
+}
+get('prev').onclick = () => navigatePeriod(-1)
+get('next').onclick = () => navigatePeriod(1)
+get('selectedDay').onchange = event => {
+  if (!event.target.value) return
+  selected = new Date(event.target.value+'T12:00')
+  renderHistory()
+}
+for (const tab of document.querySelectorAll('[data-period]')) {
+  tab.onclick = () => {
+    period = tab.dataset.period
+    renderHistory()
+  }
+}
+function calendar(entries) {
+  const grid = get('calendar')
+  grid.replaceChildren()
+  grid.hidden = period !== 'day'
+  if (grid.hidden) return
+  const marks = new Set(entries.map(entry=>dayKey(entry.start)))
+  const date = new Date(selected.getFullYear(),selected.getMonth(),1)
+  for (const label of '일월화수목금토') element('span',label,grid)
+  while (date.getMonth() === selected.getMonth()) {
+    const key = dayKey(date)
+    const cell = element('button',date.getDate(),grid)
+    if (date.getDate() === 1) cell.style.gridColumnStart = date.getDay()+1
+    cell.classList.toggle('marked',marks.has(key))
+    cell.classList.toggle('selected',key === dayKey(selected))
+    cell.setAttribute('aria-label',key+(marks.has(key) ? ' 기록 있음' : ''))
+    cell.onclick = () => {
+      selected = new Date(key+'T12:00')
+      renderHistory()
+    }
+    date.setDate(date.getDate()+1)
+  }
+}
+function summary(entries) {
+  const groups = new Map()
+  const mornings = new Map()
+  let awake = 0
+  let total = 0
+  for (const entry of entries) {
+    const key = dayKey(entry.start)
+    const start = new Date(entry.start)
+    if (!mornings.has(key)) mornings.set(key,start.getHours()*60+start.getMinutes())
+    awake += Math.max(0,(entry.end ?? Date.now())-entry.start)
+    for (const activity of entry.activities || []) {
+      groups.set(activity.name,(groups.get(activity.name)||0)+activity.ms)
+      total += activity.ms
+    }
+  }
+  // Circular mean keeps 23:50 and 00:10 close to midnight.
+  const angles = [...mornings.values()].map(m=>m*Math.PI/720)
+  const sum = fn => angles.reduce((acc,a)=>acc+fn(a),0)
+  const average = (Math.round(Math.atan2(sum(Math.sin),sum(Math.cos))*720/Math.PI)+1440)%1440
+  return {awake,groups,total,average,days:mornings.size}
+}
+function chart(stats,previous) {
+  get('avgWake').textContent = pad(Math.floor(stats.average/60))+':'+pad(stats.average%60)
+  get('avgTime').textContent = shortDuration(stats.awake/stats.days)
+  const untracked = Math.max(0,stats.awake-stats.total)
+  const base = Math.max(1,stats.total+untracked)
+  const rows = [...stats.groups].sort((a,b)=>b[1]-a[1])
+  rows.push(['미기록',untracked])
+  const colors = ['#df773d','#568c78','#d9a438','#8582bd','#538fb5','#c9637d']
+  const legend = get('legend')
+  legend.replaceChildren()
+  let angle = 0
+  const stops = []
+  rows.forEach(([name,ms],i)=>{
+    const color = i === rows.length-1 ? '#c8bdab' : colors[i%colors.length]
+    const end = angle+ms/base*360
+    stops.push(color+' '+angle+'deg '+end+'deg')
+    angle = end
+    const line = element('div',undefined,legend)
+    element('i',undefined,line).style.background = color
+    line.append(name+' · '+Math.round(ms/base*100)+'%')
+    element('b',shortDuration(ms),line)
+    if (period !== 'day' && i < rows.length-1) {
+      const daily = '하루 평균 '+shortDuration(ms/stats.days)
+      const change = ms-(previous.groups.get(name)||0)
+      const delta = previous.days && change ? ' · '+shortDuration(Math.abs(change))+(change>0?' 증가':' 감소') : ''
+      element('small',daily+delta,line)
+    }
+  })
+  get('donut').style.background = 'conic-gradient('+stops.join(',')+')'
+  get('percent').textContent = Math.round(stats.total/base*100)+'%'
+  const diff = stats.total-previous.total
+  const label = {day:'전날',week:'지난주',month:'지난달'}[period]
+  get('comparison').textContent = previous.days ? label+' 대비 기록 시간 '+(diff===0 ? '동일' :
+    shortDuration(Math.abs(diff))+(diff>0?' 증가':' 감소')) : ''
+}
+function renderHistory() {
+  if (page !== 'history') return
+  const entries = allSessions().sort((a,b)=>a.start-b.start)
+  calendar(entries)
+  get('selectedDay').value = dayKey(selected)
+  for (const tab of document.querySelectorAll('[data-period]')) tab.setAttribute('aria-pressed',tab.dataset.period===period)
+  const [first,last] = range(selected)
+  const previous = range(shiftPeriod(-1))[0]
+  const visible = entries.filter(item=>item.start>=first && item.start<last)
+  get('rangeTitle').textContent = dayKey(first)+(period === 'day' ? '' : ' ~ '+dayKey(dayShift(last,-1)))
+  get('noRecords').hidden = visible.length>0
+  get('stats').hidden = !visible.length
+  const list = get('sessions')
+  list.replaceChildren()
+  if (!visible.length) return
+  chart(summary(visible),summary(entries.filter(item=>item.start>=previous && item.start<first)))
+  for (const entry of visible.reverse()) {
+    const article = element('article',undefined,list)
+    element('strong',dayKey(entry.start)+' · '+clock(new Date(entry.start))+' 기상',article)
+    element('p',entry.end ? stamp(entry.end)+' 종료' : '측정 중',article)
+    for (const item of [...(entry.activities||[])].sort((a,b)=>a.start-b.start)) {
+      const row = element('div',undefined,article,'row')
+      const edit = element('button',item.name,row,'editActivity')
+      edit.onclick = () => openActivity(item,entry)
+      element('span',clock(new Date(item.start))+' – '+clock(new Date(item.end))+' · '+shortDuration(item.ms),row)
+    }
+    element('button','＋ 활동 추가',article,'textButton').onclick = () => addManual(entry)
+  }
+}
+
 function restore() {
   try {
     timer = JSON.parse(store.read())
@@ -354,7 +787,9 @@ function restore() {
   }
   render()
   renderActivities()
+  renderHistory()
   activityButton()
+  scheduleAlerts()
 }
 window.addEventListener('storage', restore)
 window.addEventListener('pageshow', restore)
@@ -375,7 +810,7 @@ function clockLabel(hours, minutes) {
 function renderClocks(now, seconds) {
   get('clocks').hidden = !running()
   if (!running()) return
-  const minutes = (7*60 + Math.floor(seconds/60)) % (24*60)
+  const minutes = (minutesOf(options.baseTime) + Math.floor(seconds/60)) % (24*60)
   get('actual').textContent = clockLabel(now.getHours(), now.getMinutes())
   get('personal').textContent = clockLabel(Math.floor(minutes/60), minutes%60)
 }
@@ -383,6 +818,9 @@ function render() {
   const now = new Date()
   const seconds = timer ? Math.max(0,Math.floor(((timer.end ?? now.getTime()) - timer.start)/1000)) : 0
   renderClocks(now, seconds)
+  renderBed()
+  reminderTick()
+  get('undo').hidden = !timer?.end
   get('date').textContent = now.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})
   get('elapsed').textContent = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad).join(':')
   get('status').textContent = running() ? '기상 후' : timer ? '마지막 측정' : '오늘은 언제 일어났나요?'
@@ -402,12 +840,15 @@ function save(next) {
   get('warning').hidden = true
   render()
   renderActivities()
+  renderHistory()
   activityButton()
+  scheduleAlerts()
   return true
 }
 get('action').onclick = () => {
   const now = Date.now()
   if (!running()) return save(newWake(now))
+  tick()
   const pending = linkedRun() ? snapshot() : null
   save({...timer,end:now,pending})
 }
@@ -436,9 +877,18 @@ form.onsubmit = event => {
     get('error').textContent = '현재보다 늦은 시각이에요. 날짜를 확인해 주세요.'
     return
   }
+  const previous = timer?.history?.at(-1)
+  if (running() && previous && start.getTime()<previous.end) {
+    get('error').textContent = '이전 측정과 시간이 겹쳐요.'
+    return
+  }
   if (running() && (timer.activities?.some(item => item.start < start.getTime()) ||
       (linkedRun() && countdown.run.start < start.getTime()))) {
     get('error').textContent = '첫 활동보다 이른 기상 시각을 입력해 주세요.'
+    return
+  }
+  if (!running() && timer && start.getTime()<timer.end) {
+    get('error').textContent = '이전 측정 종료 이후로 입력해 주세요.'
     return
   }
   editor.close()
@@ -455,6 +905,7 @@ function durationText(ms) {
   const seconds = Math.floor(ms/1000)
   const hours = Math.floor(seconds/3600)
   const minutes = Math.floor(seconds/60)%60
+  if (ms === 0) return '0초'
   if (!seconds) return '1초 미만'
   return [hours && hours+'시간', minutes && minutes+'분', seconds%60 && seconds%60+'초']
     .filter(Boolean).join(' ')
@@ -466,7 +917,8 @@ function addRow(body, cells) {
 }
 function renderActivities() {
   const records = timer?.activities || []
-  get('activities').hidden = !records.length
+  get('activities').hidden = page!=='home' || !records.length
+  get('addActivity').hidden = page!=='home' || !timer
   const timeline = get('timeline')
   const totals = get('totals')
   timeline.replaceChildren()
@@ -500,7 +952,13 @@ function wakeId() {
   return timer?.id ?? timer?.start
 }
 function newWake(start) {
-  return {id:Date.now(),start,end:null,activities:[]}
+  const history = [...(timer?.history || [])]
+  if (timer) {
+    const {history:older,pending,...last} = timer
+    history.push(last)
+  }
+  selected = new Date(start)
+  return {id:Date.now(),start,end:null,activities:[],history}
 }
 function linkedRun() {
   const run = countdown.run
@@ -508,6 +966,7 @@ function linkedRun() {
     !timer.activities?.some(item => item.id === run.id)
 }
 function activityButton() {
+  get('preset').hidden = !running()
   get('record').hidden = !linkedRun() || (!running() && timer.pending?.id !== countdown.run.id)
 }
 function snapshot() {
@@ -524,15 +983,21 @@ get('record').onclick = () => {
   if (resumeAfterCancel) pauseDial()
   openActivity(running() ? snapshot() : timer.pending)
 }
-function openActivity(item) {
+function openActivity(item,session=timer) {
   draft = item
-  editingWake = wakeId()
+  editingWake = wakeKey(session)
   const editing = item.name !== undefined
-  get('activityTitle').textContent = editing ? '활동 이름 수정' : '활동 저장'
+  get('activityTitle').textContent = editing ? '활동 수정' : item.manual ? '활동 추가' : '활동 저장'
+  get('delete').hidden = !editing
+  get('timeFields').hidden = !editing && !item.manual
+  for (const [id,time] of [['from',item.start],['to',item.end]]) {
+    get(id).value = localTime(time)
+    get(id).dataset.original = get(id).value
+  }
   get('summary').textContent = editing
     ? stamp(item.start)+' – '+stamp(item.end)+' · '+durationText(item.ms)
     : durationText(item.ms)+' 측정'
-  activityName.value = item.name ?? ''
+  activityName.value = item.name ?? (item.manual ? '' : countdown.run?.name || '')
   get('nameError').textContent = '활동 이름을 입력해 주세요.'
   get('nameError').hidden = true
   activityDialog.showModal()
@@ -548,47 +1013,7 @@ activityDialog.onclose = () => {
 }
 get('activityForm').onsubmit = event => {
   event.preventDefault()
-  const name = activityName.value.trim().normalize('NFC')
-  if (!name) {
-    get('nameError').textContent = '활동 이름을 입력해 주세요.'
-    get('nameError').hidden = false
-    activityName.focus()
-    return
-  }
-  restore()
-  if (draft.name !== undefined) {
-    const index = timer?.activities?.findIndex(item => item.id === draft.id)
-    if (wakeId() !== editingWake || index == null || index < 0 || timer.activities[index].name !== draft.name) {
-      get('nameError').textContent = '기록이 변경됐어요. 닫고 다시 선택해 주세요.'
-      get('nameError').hidden = false
-      return
-    }
-    const activities = [...timer.activities]
-    activities[index] = {...activities[index],name}
-    if (save({...timer,activities})) {
-      activityDialog.close()
-    } else {
-      get('nameError').textContent = '저장하지 못했어요. 다시 시도해 주세요.'
-      get('nameError').hidden = false
-    }
-    return
-  }
-  if (!linkedRun() || countdown.run.id !== draft.id || (!running() && timer.pending?.id !== draft.id)) {
-    resumeAfterCancel = false
-    activityDialog.close()
-    return
-  }
-  const activities = [...(timer.activities || []),{...draft,name}]
-  if (!save({...timer,activities,pending:null})) {
-    get('nameError').textContent = '저장하지 못했어요. 다시 시도해 주세요.'
-    get('nameError').hidden = false
-    return
-  }
-  resumeAfterCancel = false
-  activityDialog.close()
-  setMinutes(countdown.duration/minute)
-  selectMode(false)
-  get('activities').scrollIntoView({block:'start'})
+  commitActivity()
 }
 
 let lock = null
@@ -650,6 +1075,7 @@ function hint() {
     if (keepOn) return '화면 켜짐 유지 중'
     return requesting ? '화면 켜짐 요청 중' : '화면 켜짐을 유지할 수 없어요'
   }
+  if (!countdown.left && countdown.run?.name && timer?.activities?.some(a=>a.id===countdown.run.id)) return countdown.run.name+' 저장 완료'
   if (!countdown.left) return '시간이 다 됐어요'
   return countdown.left === countdown.duration ? '눈금을 누르거나 돌려서 설정하세요' : '일시정지'
 }
@@ -719,6 +1145,12 @@ function showTime() {
 function updateCountdown(next, save=true) {
   countdown = next
   activityButton()
+  get('presets').hidden = Boolean(countdown.deadline || countdown.run && countdown.left)
+  get('preset').hidden = !running()
+  for (const button of get('quick').children) {
+    button.setAttribute('aria-pressed',Number(button.value)*minute===countdown.duration)
+  }
+  scheduleAlerts()
   if (save) {
     try {
       localStorage.setItem('countdown',JSON.stringify(next))
@@ -734,7 +1166,8 @@ function tick() {
   if (!countdown.deadline) return
   if (remaining() === 0) {
     updateCountdown({...countdown,stopped:countdown.deadline,deadline:0,left:0})
-    chime()
+    autoSave()
+    if (options.sound && !document.hidden) chime()
   } else showTime()
 }
 function restoreCountdown() {
@@ -746,14 +1179,10 @@ function restoreCountdown() {
     countdown = {...countdown,stopped:countdown.deadline,deadline:0,left:0}
   }
   updateCountdown(countdown,false)
+  autoSave()
 }
 function selectMode(useDial) {
-  get('wake').hidden = useDial
-  get('countdown').hidden = !useDial
-  document.querySelector('main').classList.toggle('dialMode',useDial)
-  get('dialTab').setAttribute('aria-pressed',useDial)
-  get('wakeTab').setAttribute('aria-pressed',!useDial)
-  document.querySelector('header').firstChild.textContent = useDial ? '원형 타이머 ' : '기상 타이머 '
+  selectPage(useDial?'dial':'home')
 }
 get('wakeTab').onclick = () => selectMode(false)
 get('dialTab').onclick = () => selectMode(true)
@@ -766,7 +1195,7 @@ function startDial() {
   const now = Date.now()
   const left = countdown.left || countdown.duration
   const run = countdown.left && countdown.run ? countdown.run :
-    {id:now,start:now,wake:running() && left === countdown.duration ? wakeId() : null}
+    {id:now,start:now,name:running() ? get('preset').value : '',wake:running() && left === countdown.duration ? wakeId() : null}
   updateCountdown({...countdown,run,left,deadline:now+left})
   try {
     audio ||= new AudioContext()
@@ -824,15 +1253,217 @@ dial.onkeydown = event => {
 }
 window.addEventListener('storage',event => {
   if (event.key === 'countdown') restoreCountdown()
+  if (event.key === 'wakeOptions' && event.newValue) {
+    const changed = JSON.parse(event.newValue)
+    if (validPreferences(changed)) {
+      options = changed
+      applyOptions()
+      scheduleAlerts()
+    }
+  }
 })
 document.addEventListener('visibilitychange', () => {
   tick()
   screenPower()
 })
 window.addEventListener('pageshow',restoreCountdown)
+function saveOptions(next) {
+  try {
+    localStorage.setItem('wakeOptions',JSON.stringify(next))
+    options = next
+    applyOptions()
+    scheduleAlerts()
+    render()
+  } catch {
+    get('backupInfo').textContent = '설정을 저장할 수 없어요. 저장 공간을 확인해 주세요.'
+  }
+}
+function applyOptions() {
+  applyTheme()
+  get('baseLabel').textContent = '내 시계 · '+options.baseTime+' 기상'
+  for (const key of ['baseTime','bedTime','theme']) get(key).value = options[key]
+  get('sound').checked = options.sound
+  for (const input of get('reminders').querySelectorAll('input')) {
+    input.checked = options.reminders.includes(Number(input.value))
+  }
+  const chosen = get('preset').value
+  get('preset').replaceChildren(new Option('활동 선택 · 종료 후 직접 저장',''))
+  get('favorites').replaceChildren()
+  for (const name of options.favorites) {
+    get('preset').append(new Option(name+' · 완료 시 자동 저장',name))
+    element('button',name+' ×',get('favorites')).onclick = () =>
+      saveOptions({...options,favorites:options.favorites.filter(other=>other!==name)})
+  }
+  get('preset').value = options.favorites.includes(chosen) ? chosen : ''
+}
+function alertStatus(message,allowed,exact) {
+  get('alarmInfo').textContent = message
+  get('alarmSettings').hidden = false
+  get('alarmSettings').textContent = allowed && !exact ? '정확한 알람 허용하기' : '휴대폰 알림 설정'
+}
+get('alarmSettings').onclick = () => window.TimerStore.alarmSettings()
+function scheduleAlerts() {
+  if (!initialized) return
+  const alerts = []
+  if (countdown.deadline && options.sound) alerts.push({id:1,time:countdown.deadline,title:'원형 타이머가 끝났어요'})
+  if (running()) {
+    for (const hours of options.reminders) {
+      const time = timer.start+hours*3600000
+      if (time>Date.now()) alerts.push({id:hours,time,title:'기상 후 '+hours+'시간이 지났어요'})
+    }
+  }
+  if (window.TimerStore?.schedule) {
+    const value = JSON.stringify(alerts)
+    if (value !== lastReminder) {
+      lastReminder = value
+      window.TimerStore.schedule(value)
+    }
+  } else {
+    get('alarmInfo').textContent = '웹에서는 화면을 열어 둔 동안 알림이 울려요.'
+  }
+}
+function reminderTick() {
+  if (!running() || window.TimerStore?.schedule) return
+  const seconds = Math.floor((Date.now()-timer.start)/1000)
+  if (options.reminders.includes(seconds/3600) && lastReminder !== seconds) {
+    lastReminder = seconds
+    chime()
+    get('notice').textContent = '기상 후 '+seconds/3600+'시간이 지났어요'
+    get('notice').hidden = false
+    setTimeout(()=>get('notice').hidden=true,10000)
+  }
+}
+function renderBed() {
+  const label = get('sleepHint')
+  label.hidden = !running() || !options.bedTime
+  if (label.hidden) return
+  const target = new Date(timer.start)
+  const [hours,minutes] = options.bedTime.split(':').map(Number)
+  target.setHours(hours,minutes,0,0)
+  if (target.getTime() <= timer.start) target.setDate(target.getDate()+1)
+  const diff = target.getTime()-Date.now()
+  label.textContent = '취침 목표 '+options.bedTime+' · '+shortDuration(Math.abs(diff))+(diff>0?' 남음':' 지남')
+}
+for (const key of ['baseTime','bedTime','theme','sound']) {
+  get(key).onchange = event => {
+    const value = key === 'sound' ? event.target.checked : event.target.value
+    if (key === 'baseTime' && !value) return applyOptions()
+    saveOptions({...options,[key]:value})
+  }
+}
+get('clearBed').onclick = () => saveOptions({...options,bedTime:''})
+for (const hours of [8,12,16]) {
+  const label = element('label',undefined,get('reminders'))
+  const box = element('input',undefined,label)
+  box.type = 'checkbox'
+  box.value = hours
+  label.append(hours+'시간')
+  box.onchange = () => {
+    const reminders = [...get('reminders').querySelectorAll(':checked')].map(input=>Number(input.value))
+    saveOptions({...options,reminders})
+  }
+}
+get('favoriteForm').onsubmit = event => {
+  event.preventDefault()
+  const name = get('favorite').value.trim().normalize('NFC')
+  if (name && !options.favorites.includes(name)) saveOptions({...options,favorites:[...options.favorites,name]})
+  get('favorite').value = ''
+}
+for (const n of [15,25,50,60]) {
+  const button = element('button',n+'분',get('quick'))
+  button.value = n
+  button.onclick = () => setMinutes(n)
+}
+function autoSave() {
+  const run = countdown.run
+  if (!run?.name || countdown.left || !linkedRun() || !running()) return
+  const item = {...snapshot(),name:run.name}
+  if (save({...timer,activities:[...(timer.activities||[]),item]})) get('hint').textContent = hint()
+}
+function selectPage(next) {
+  page = next
+  const tabs = {home:'wakeTab',dial:'dialTab',history:'historyTab',settings:'settingsTab'}
+  for (const [key,id] of Object.entries(tabs)) get(id).setAttribute('aria-pressed',key===page)
+  get('wake').hidden = page!=='home'
+  get('countdown').hidden = page!=='dial'
+  get('history').hidden = page!=='history'
+  get('settings').hidden = page!=='settings'
+  document.querySelector('main').classList.toggle('dialMode',page==='dial')
+  if (!window.TimerStore && !navigator.standalone) {
+    get('install').hidden = next !== 'home' && next !== 'settings'
+    get('apkLink').hidden = get('install').hidden || /iPhone|iPad|iPod/.test(navigator.userAgent)
+  }
+  document.querySelector('header').firstChild.textContent = {
+    home:'기상 타이머',dial:'원형 타이머',history:'기록과 통계',settings:'설정'
+  }[page]
+  renderActivities()
+  renderHistory()
+
+  window.scrollTo(0,0)
+}
+get('historyTab').onclick = () => selectPage('history')
+get('settingsTab').onclick = () => selectPage('settings')
+
+function validPreferences(value) {
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/
+  return value && time.test(value.baseTime) && (value.bedTime==='' || time.test(value.bedTime)) &&
+    ['auto','light','dark'].includes(value.theme) && typeof value.sound==='boolean' &&
+    Array.isArray(value.reminders) && value.reminders.every(n=>[8,12,16].includes(n)) &&
+    Array.isArray(value.favorites) && value.favorites.every(name=>typeof name==='string' && name.trim() && name.length<=40)
+}
+function validSession(entry) {
+  const timestamp = time => Number.isSafeInteger(time) && time>0 && time<=8640000000000000
+  if (!entry || !timestamp(entry.start) || !(entry.end===null || timestamp(entry.end) && entry.end>=entry.start)) return false
+  if (!Array.isArray(entry.activities ?? [])) return false
+  return (entry.activities||[]).every(item=>item && timestamp(item.id) && timestamp(item.start) &&
+    timestamp(item.end) && item.end>=item.start && Number.isFinite(item.ms) && item.ms>=0 &&
+    typeof item.name==='string' && item.name.trim() && item.name.length<=40)
+}
+get('export').onclick = () => {
+  const json = JSON.stringify({format:'wake-2',timer,options})
+  if (window.TimerStore?.exportFile) return window.TimerStore.exportFile(json)
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([json],{type:'application/json'}))
+  link.download = 'wake-'+dayKey(Date.now())+'.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+get('import').onclick = () => get('backupFile').click()
+get('backupFile').onchange = async event => {
+  const file = event.target.files[0]
+  if (!file) return
+  event.target.value = ''
+  try {
+    const data = JSON.parse(await file.text())
+    const history = data.timer?.history ?? []
+    if (data.format!=='wake-2' || !validPreferences(data.options) ||
+        (data.timer!==null && !validSession(data.timer)) || !Array.isArray(history) ||
+        !history.every(entry=>validSession(entry) && entry.end)) throw new Error()
+    confirmChange('백업 복원','기기 기록과 설정을 백업으로 교체하고 원형 타이머를 초기화합니다. 복원할까요?',()=>{
+      if (!save(data.timer)) {
+        get('backupInfo').textContent='저장 공간을 확인해 주세요.'
+        return
+      }
+      setMinutes(25)
+      saveOptions(data.options)
+      get('backupInfo').textContent = '백업을 복원했어요.'
+    })
+  } catch {
+    get('backupInfo').textContent = '기상 타이머 백업 파일을 선택해 주세요.'
+  }
+}
+try {
+  const saved = JSON.parse(localStorage.getItem('wakeOptions'))
+  if (validPreferences(saved)) options = saved
+} catch {}
+applyOptions()
+
 restore()
 restoreCountdown()
+initialized = true
+scheduleAlerts()
 selectMode(Boolean(countdown.deadline) || location.hash === '#timer')
 setInterval(tick,200)
+setInterval(renderHistory,60000)
 </script>
 </html>
