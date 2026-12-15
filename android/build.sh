@@ -13,7 +13,7 @@ aapt2 compile --dir res -o "$build/res.zip"
 aapt2 link -I "$platform" -A "$build/assets" --manifest AndroidManifest.xml -o "$build/app.apk" \
   --java "$build/generated" "$build/res.zip"
 javac --release 8 -encoding UTF-8 -classpath "$platform" -d "$build/classes" \
-  MainActivity.java TimerAlerts.java WakeWidget.java "$build/generated/kr/personal/waketime/R.java"
+  MainActivity.java TimerAlerts.java WidgetState.java WakeWidget.java "$build/generated/kr/personal/waketime/R.java"
 d8 --lib "$platform" --min-api 26 --output "$build" "$build"/classes/kr/personal/waketime/*.class
 zip -qj "$build/app.apk" "$build/classes.dex"
 zipalign -f 4 "$build/app.apk" "$build/aligned.apk"

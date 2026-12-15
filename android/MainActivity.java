@@ -114,6 +114,13 @@ public class MainActivity extends Activity {
 
     public final class TimerStore {
         @JavascriptInterface
+        public void syncWidget(String json) {
+            if (json.equals(getPreferences(MODE_PRIVATE).getString("widget", null))) return;
+            getPreferences(MODE_PRIVATE).edit().putString("widget", json).apply();
+            runOnUiThread(() -> WakeWidget.refresh(MainActivity.this));
+        }
+
+        @JavascriptInterface
         public void schedule(String json) {
             runOnUiThread(() -> {
                 TimerAlerts.schedule(MainActivity.this, json);
@@ -231,7 +238,17 @@ public class MainActivity extends Activity {
         });
         view.addJavascriptInterface(new TimerStore(), "TimerStore");
         setContentView(root);
-        view.loadUrl("file:///android_asset/index.html");
+        String anchor = getIntent().getBooleanExtra("focus", false) ? "#timer" : "";
+        view.loadUrl("file:///android_asset/index.html" + anchor);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.getBooleanExtra("focus", false)) {
+            view.evaluateJavascript("window.selectMode && selectMode(true)", null);
+        }
     }
 
     @Override

@@ -233,7 +233,8 @@ nav button,.textButton,.editActivity,#calendar button,#prev,#next,#favorites but
 #quick button{min-height:42px}
 .themePicker{position:relative}
 .themePicker::after{content:"";position:absolute;right:14px;top:40%;width:6px;height:6px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
-#settings #theme{appearance:none;-webkit-appearance:none;padding-right:32px;min-width:102px;min-height:40px}
+#widgetHint{font-size:13px;line-height:1.6;word-break:keep-all}
+#settings #widgetMode,#settings #theme{appearance:none;-webkit-appearance:none;padding-right:32px;min-width:102px;min-height:40px}
 #settings label,#settings .row{flex-wrap:wrap}
 #settings input[type=time]{max-width:56%}
 #reminders input{margin:0 4px}
@@ -410,6 +411,18 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
   <button class="textButton" id="alarmSettings" hidden>휴대폰 알림 설정</button>
   <label>화면 테마<span class="themePicker"><select id="theme"><option value="auto">기기 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></span></label>
   </div>
+  <div id="widgetOptions" hidden>
+    <h2>홈 화면 위젯</h2>
+    <div class="settingGroup">
+      <label>표시 모드<span class="themePicker"><select id="widgetMode">
+        <option value="auto">자동 전환</option>
+        <option value="wake">기상 시간</option>
+        <option value="night">취침 관리</option>
+        <option value="focus">집중 타이머</option>
+      </select></span></label>
+      <p id="widgetHint"></p>
+    </div>
+  </div>
   <h2>자주 쓰는 활동</h2>
   <div id="favorites"></div>
   <form id="favoriteForm" class="pair"><input type="text" id="favorite" maxlength="40" placeholder="활동 이름" aria-label="새 활동 이름" required><button>추가</button></form>
@@ -436,7 +449,7 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
-<a id="apkLink" href="./WakeTimer.apk?v=2.1" download>갤럭시 앱 업데이트 · APK 다운로드</a>
+<a id="apkLink" href="./WakeTimer.apk?v=2.2" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
 <dialog id="confirmDialog">
 <h2 id="confirmTitle"></h2><p id="confirmText"></p>
@@ -469,7 +482,7 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk?v=2.1" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=2.2" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -1416,8 +1429,28 @@ function alertStatus(message,allowed,exact) {
   get('alarmSettings').textContent = allowed && !exact ? '정확한 알람 허용하기' : '휴대폰 알림 설정'
 }
 get('alarmSettings').onclick = () => window.TimerStore.alarmSettings()
+const widgetHints = {
+  auto:'집중 중에는 남은 시간, 취침 두 시간 전부터는 취침 목표, 측정 종료 후에는 활동 합계를 보여줘요.',
+  wake:'기상 후 경과 시간과 내 시계를 보여줘요.',
+  night:'목표 취침 시각을 설정하면 남은 시간과 하루 진행률을 볼 수 있어요.',
+  focus:'원형 타이머의 남은 시간을 보여줘요. 위젯을 누르면 타이머가 열려요.'
+}
+function syncWidget() {
+  if (!window.TimerStore?.syncWidget) return
+  const mode = Object.hasOwn(widgetHints,options.widgetMode) ? options.widgetMode : 'auto'
+  get('widgetOptions').hidden = false
+  get('widgetMode').value = mode
+  get('widgetHint').textContent = widgetHints[mode]
+  window.TimerStore.syncWidget(JSON.stringify({
+    mode, base:minutesOf(options.baseTime), bed:options.bedTime ? minutesOf(options.bedTime) : -1,
+    deadline:countdown.deadline, duration:countdown.duration, left:countdown.left,
+    name:countdown.run?.name || ''
+  }))
+}
+get('widgetMode').onchange = event => saveOptions({...options,widgetMode:event.target.value})
 function scheduleAlerts() {
   if (!initialized) return
+  syncWidget()
   const alerts = []
   if (countdown.deadline && options.sound) alerts.push({id:1,time:countdown.deadline,title:'원형 타이머가 끝났어요'})
   if (running()) {
