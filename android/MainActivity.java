@@ -21,6 +21,7 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView view;
+    private Distribution distribution;
 
     private static final String SITE = "https://pallaon.github.io/wake-timer/";
     private static final String ANDROID_NS = "http://schemas.android.com/apk/res/android";
@@ -112,7 +113,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    public final class TimerStore {
+    public class TimerStore {
         @JavascriptInterface
         public void syncWidget(String json) {
             if (json.equals(getPreferences(MODE_PRIVATE).getString("widget", null))) return;
@@ -165,25 +166,6 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void checkUpdate() {
-            runOnUiThread(MainActivity.this::checkVersion);
-        }
-
-        @JavascriptInterface
-        public void downloadUpdate() {
-            runOnUiThread(() -> {
-                if (availableVersion <= 0 || isDestroyed()) return;
-                Uri apk = Uri.parse(SITE + "WakeTimer.apk?build=" + availableVersion);
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, apk));
-                } catch (ActivityNotFoundException error) {
-                    Toast.makeText(MainActivity.this, "다운로드 링크를 열 브라우저가 필요해요.",
-                            Toast.LENGTH_LONG).show();
-                }
-            });
-        }
-
-        @JavascriptInterface
         public void keepAwake(boolean active) {
             runOnUiThread(() -> view.setKeepScreenOn(active));
         }
@@ -201,12 +183,33 @@ public class MainActivity extends Activity {
         }
     }
 
+    public final class ApkTimerStore extends TimerStore {
+        @JavascriptInterface
+        public void checkUpdate() {
+            runOnUiThread(MainActivity.this::checkVersion);
+        }
+
+        @JavascriptInterface
+        public void downloadUpdate() {
+            runOnUiThread(() -> {
+                if (availableVersion <= 0 || isDestroyed()) return;
+                Uri apk = Uri.parse(SITE + "WakeTimer.apk?build=" + availableVersion);
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, apk));
+                } catch (ActivityNotFoundException error) {
+                    Toast.makeText(MainActivity.this, "다운로드 링크를 열 브라우저가 필요해요.",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         view = new WebView(this);
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
-        root.addView(view);
+
         if (android.os.Build.VERSION.SDK_INT >= 35) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 int types = WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime();
@@ -236,7 +239,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        view.addJavascriptInterface(new TimerStore(), "TimerStore");
+        distribution = new Distribution(this, root, view);
+        view.addJavascriptInterface(distribution.bridge(this), "TimerStore");
         setContentView(root);
         String anchor = getIntent().getBooleanExtra("focus", false) ? "#timer" : "";
         view.loadUrl("file:///android_asset/index.html" + anchor);
@@ -255,6 +259,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         view.onResume();
+        distribution.resume();
         alertStatus();
         if (lastCheck > 0 && android.os.SystemClock.elapsedRealtime() - lastCheck > 3600000L) {
             checkVersion();
@@ -264,7 +269,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        distribution.pause();
         view.onPause();
         super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        distribution.destroy();
+        super.onDestroy();
     }
 }

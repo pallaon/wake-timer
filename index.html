@@ -325,6 +325,17 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
   #prev,#next{width:30px}
   .datePicker{font-size:15px}
 }
+#timerModes{margin:0}
+#timerModes button{padding:9px 0}
+#timerModes button:disabled{opacity:.45}
+#quick[hidden]{display:none}
+#countdown.up #digits{font-size:min(13vw,8vh,66px)}
+#countdown.up #toggle{background:#216451;color:white}
+#countdown.up #dial{cursor:default;touch-action:auto}
+@media(orientation:landscape) and (max-height:540px){
+ #countdown.up #digits{font-size:min(8vw,13vh)}
+ #timerModes button{padding:5px 0}
+}
 </style>
 <main>
 <header>기상 타이머 <span id="date"></span></header>
@@ -361,6 +372,10 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
 <div id="countdown" hidden>
 <canvas id="dial" width="1000" height="1000" role="slider" aria-label="타이머 설정 (분)" aria-valuemin="1" aria-valuemax="60" tabindex="0"></canvas>
 <div id="controls">
+<div class="pair periods" id="timerModes" role="group" aria-label="측정 방식">
+<button id="downMode" aria-pressed="true">카운트다운</button>
+<button id="upMode" aria-pressed="false">스톱워치</button>
+</div>
 <div id="presets">
   <select id="preset" aria-label="자동 저장할 활동"><option value="">활동 선택 · 종료 후 직접 저장</option></select>
   <div id="quick" class="pair"></div>
@@ -430,6 +445,13 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
   <div class="pair"><button id="export">백업 저장</button><button id="import" class="secondary">복원</button></div>
   <input type="file" id="backupFile" accept=".json,application/json" hidden>
   <p id="backupInfo" role="status">기상 기록과 설정을 파일로 보관할 수 있어요.</p>
+  <details id="playPrivacy" hidden style="text-align:left;line-height:1.65">
+    <summary>개인정보 처리방침 · 테스트 버전</summary>
+    <p>기상 타이머는 기상 시각, 활동 이름과 시간, 타이머 상태와 설정을 이 기기에 저장합니다. 앱 데이터 삭제 또는 앱 제거 시 기기 내 기록이 삭제됩니다. 직접 내보낸 백업은 저장한 위치에서 따로 삭제할 수 있습니다.</p>
+    <p>알림과 정확한 알람 권한은 타이머 종료와 기상 후 알림에 사용합니다. 휴대폰 설정에서 권한을 변경할 수 있습니다.</p>
+    <p>테스트 배너를 제공하는 Google AdMob SDK는 광고 게재와 측정, 부정 사용 방지를 위해 IP 주소, 기기 식별자, 앱 상호작용 및 진단 정보를 Google에 전송할 수 있습니다. 앱은 기상 시각이나 활동 이름을 광고 요청에 넣지 않습니다.</p>
+    <p>Google의 정보 처리와 보관 기준은 policies.google.com/privacy 에서 확인할 수 있습니다.</p>
+  </details>
   <button id="updateCheck" hidden>업데이트 확인</button>
 </div>
 <button id="addActivity" class="textButton" hidden>＋ 활동 직접 추가</button>
@@ -449,7 +471,7 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
   <button id="iphone">아이폰용 설치</button>
   <button id="android">안드로이드용 설치</button>
 </div>
-<a id="apkLink" href="./WakeTimer.apk?v=2.2" download>갤럭시 앱 업데이트 · APK 다운로드</a>
+<a id="apkLink" href="./WakeTimer.apk?v=2.4" download>갤럭시 앱 업데이트 · APK 다운로드</a>
 </main>
 <dialog id="confirmDialog">
 <h2 id="confirmTitle"></h2><p id="confirmText"></p>
@@ -482,7 +504,7 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
   <h2 id="guideTitle"></h2>
   <p id="steps"></p>
   <button class="secondary" id="copyLink">링크 복사</button>
-  <a id="apk" href="./WakeTimer.apk?v=2.2" download>안드로이드 APK 다운로드</a>
+  <a id="apk" href="./WakeTimer.apk?v=2.4" download>안드로이드 APK 다운로드</a>
   <button id="closeGuide">닫기</button>
 </dialog>
 <dialog id="editor">
@@ -499,6 +521,7 @@ button,input,label,select{-webkit-tap-highlight-color:transparent}
 <script>
 const get = id => document.getElementById(id)
 const pad = n => String(n).padStart(2,'0')
+get('playPrivacy').hidden = !window.TimerStore?.showBanner
 const updateCheck = get('updateCheck')
 const updateDialog = get('updateDialog')
 let manualCheck = false
@@ -705,10 +728,10 @@ function commitActivity(remove=false) {
   resumeAfterCancel = false
   activityDialog.close()
   if (remove && countdown.run?.id === draft.id && countdown.left === 0) {
-    setMinutes(countdown.duration/minute)
+    resetMeasurement()
   }
   if (fromTimer) {
-    setMinutes(countdown.duration/minute)
+    resetMeasurement()
     selectMode(false)
     get('activities').scrollIntoView({block:'nearest'})
   }
@@ -969,10 +992,12 @@ function save(next) {
 }
 get('action').onclick = () => {
   const now = Date.now()
-  if (!running()) return save(newWake(now))
+  if (!running()) return beginWake(now)
   tick()
+  if (linkedRun() && measuring()) pauseDial()
   const pending = linkedRun() ? snapshot() : null
-  save({...timer,end:now,pending})
+  save({...timer,end:Math.max(now,pending?.end || 0),pending})
+  get("hint").textContent = hint()
 }
 get('manual').onclick = () => {
   const start = running() ? new Date(timer.start) : new Date()
@@ -1014,13 +1039,29 @@ form.onsubmit = event => {
     return
   }
   editor.close()
-  save(running() ? {...timer,id:wakeId(),start:start.getTime()} : newWake(start.getTime()))
+  if (running()) save({...timer,id:wakeId(),start:start.getTime()})
+  else beginWake(start.getTime())
 }
 setInterval(render,1000)
 const dial = get('dial')
 const ctx = dial.getContext('2d')
 const minute = 60000
 let countdown = {duration: 25*minute, left: 25*minute, deadline: 0}
+function measuring() {
+  return Boolean(countdown.deadline || countdown.since)
+}
+function elapsedUp(now = Date.now()) {
+  return (countdown.accumulated || 0) + (countdown.since ? Math.max(0,now-countdown.since) : 0)
+}
+function lockedMode() {
+  return Boolean(countdown.run && (countdown.left || linkedRun()))
+}
+function resetMeasurement(up = countdown.up) {
+  const duration = countdown.duration
+  updateCountdown({up:Boolean(up),duration,left:duration,deadline:0})
+}
+get('downMode').onclick = () => { if (countdown.up && !lockedMode()) resetMeasurement(false) }
+get('upMode').onclick = () => { if (!countdown.up && !lockedMode()) resetMeasurement(true) }
 const activityDialog = get('activityDialog')
 const activityName = get('activityName')
 function durationText(ms) {
@@ -1073,6 +1114,14 @@ function renderActivities() {
 function wakeId() {
   return timer?.id ?? timer?.start
 }
+function beginWake(start) {
+  if (timer?.pending && linkedRun()) {
+    selectMode(true)
+    openActivity(timer.pending)
+    return
+  }
+  save(newWake(start))
+}
 function newWake(start) {
   const history = [...(timer?.history || [])]
   if (timer) {
@@ -1088,10 +1137,19 @@ function linkedRun() {
     !timer.activities?.some(item => item.id === run.id)
 }
 function activityButton() {
+  const up = Boolean(countdown.up)
+  for (const [id,selected] of [['downMode',!up],['upMode',up]]) {
+    get(id).setAttribute('aria-pressed',selected)
+    get(id).disabled = !selected && lockedMode()
+  }
+  get('toggle').disabled = Boolean(!running() && linkedRun() && timer.pending)
+
   get('preset').hidden = !running()
   get('record').hidden = !linkedRun() || (!running() && timer.pending?.id !== countdown.run.id)
 }
 function snapshot() {
+  if (countdown.up) return {id:countdown.run.id,start:countdown.run.start,
+    end:countdown.since ? Date.now() : countdown.stopped,ms:elapsedUp()}
   const left = remaining()
   const end = countdown.deadline ? Math.min(Date.now(),countdown.deadline) : countdown.stopped
   return {id:countdown.run.id,start:countdown.run.start,end,ms:countdown.duration-left}
@@ -1101,7 +1159,7 @@ let editingWake
 let resumeAfterCancel = false
 get('record').onclick = () => {
   if (!linkedRun()) return
-  resumeAfterCancel = Boolean(countdown.deadline && running())
+  resumeAfterCancel = measuring() && running()
   if (resumeAfterCancel) pauseDial()
   openActivity(running() ? snapshot() : timer.pending)
 }
@@ -1128,7 +1186,7 @@ function openActivity(item,session=timer) {
 }
 get('discardName').onclick = () => activityDialog.close()
 activityDialog.onclose = () => {
-  if (resumeAfterCancel && countdown.run?.id === draft.id && countdown.left && !countdown.deadline) {
+  if (resumeAfterCancel && countdown.run?.id === draft.id && countdown.left && !measuring()) {
     startDial()
   }
   resumeAfterCancel = false
@@ -1161,7 +1219,7 @@ function paint(seconds) {
   ctx.beginPath()
   ctx.moveTo(0,0)
   ctx.arc(0,0,155,top,top+angle)
-  ctx.fillStyle = '#f34939'
+  ctx.fillStyle = countdown.up ? '#76c6a5' : '#f34939'
   ctx.fill()
   ctx.font = '600 21px system-ui'
   ctx.textAlign = 'center'
@@ -1177,33 +1235,35 @@ function paint(seconds) {
     ctx.moveTo(x*154,y*154)
     ctx.lineTo(x*(major?131:144),y*(major?131:144))
     ctx.stroke()
-    if(major) ctx.fillText(String(i || 60),x*176,y*176)
+    if(major) ctx.fillText(String(i || (countdown.up ? 0 : 60)),x*176,y*176)
   }
   ctx.save()
   ctx.rotate(angle)
-  ctx.fillStyle = '#76221e'
+  ctx.fillStyle = countdown.up ? '#174e40' : '#76221e'
   ctx.fillRect(-2,-155,4,155)
   ctx.shadowColor = '#4a2a1b44'
   ctx.shadowBlur = 14
   ctx.shadowOffsetY = 6
   circle(36,'#fffefa')
-  ctx.fillStyle = '#ca372c'
+  ctx.fillStyle = countdown.up ? '#216451' : '#ca372c'
   ctx.fillRect(-3,-30,6,14)
   ctx.restore()
 }
 
 function hint() {
-  if (countdown.deadline) {
+  if (measuring()) {
     if (keepOn) return '화면 켜짐 유지 중'
     return requesting ? '화면 켜짐 요청 중' : '화면 켜짐을 유지할 수 없어요'
   }
+  if (timer?.pending && linkedRun()) return '활동을 저장하거나 초기화해 주세요'
+  if (countdown.up) return countdown.run ? '일시정지' : running() ? '시간 제한 없이 측정해요' : '기상 측정을 먼저 시작하면 활동을 저장할 수 있어요'
   if (!countdown.left && countdown.run?.name && timer?.activities?.some(a=>a.id===countdown.run.id)) return countdown.run.name+' 저장 완료'
   if (!countdown.left) return '시간이 다 됐어요'
   return countdown.left === countdown.duration ? '눈금을 누르거나 돌려서 설정하세요' : '일시정지'
 }
 
 async function screenPower() {
-  const active = Boolean(countdown.deadline) && !document.hidden
+  const active = measuring() && !document.hidden
   if (window.TimerStore) {
     window.TimerStore.keepAwake(active)
     keepOn = active
@@ -1214,7 +1274,7 @@ async function screenPower() {
     requesting = true
     try {
       const handle = await navigator.wakeLock.request('screen')
-      if (!countdown.deadline || document.hidden) {
+      if (!measuring() || document.hidden) {
         await handle.release()
       } else {
         lock = handle
@@ -1253,9 +1313,16 @@ function remaining() {
   return countdown.deadline ? Math.max(0,countdown.deadline-Date.now()) : countdown.left
 }
 function showTime() {
-  const seconds = Math.ceil(remaining()/1000)
+  const seconds = countdown.up ? Math.floor(elapsedUp()/1000) : Math.ceil(remaining()/1000)
   if (seconds === lastSeconds) return
   lastSeconds = seconds
+  if (countdown.up) {
+    get('digits').textContent = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad).join(':')
+    get('toggle').textContent = measuring() ? '일시정지' : countdown.run ? '계속' : '시작'
+    get('hint').textContent = hint()
+    paint(seconds%60 * 60)
+    return
+  }
   get('digits').textContent = pad(Math.floor(seconds/60))+':'+pad(seconds%60)
   dial.setAttribute('aria-valuenow', Math.ceil(seconds/60))
   dial.setAttribute('aria-disabled', Boolean(countdown.deadline))
@@ -1266,6 +1333,12 @@ function showTime() {
 }
 function updateCountdown(next, save=true) {
   countdown = next
+  const up = Boolean(next.up)
+  get('countdown').classList.toggle('up',up)
+  get('quick').hidden = up
+  dial.tabIndex = up ? -1 : 0
+  dial.setAttribute('aria-hidden',up)
+  if (page==='dial') document.querySelector('header').firstChild.textContent = up ? '스톱워치' : '원형 타이머'
   activityButton()
   get('presets').hidden = Boolean(countdown.deadline || countdown.run && countdown.left)
   get('preset').hidden = !running()
@@ -1285,6 +1358,7 @@ function updateCountdown(next, save=true) {
   showTime()
 }
 function tick() {
+  if (countdown.since) return showTime()
   if (!countdown.deadline) return
   if (remaining() === 0) {
     updateCountdown({...countdown,stopped:countdown.deadline,deadline:0,left:0})
@@ -1309,16 +1383,25 @@ function selectMode(useDial) {
 get('wakeTab').onclick = () => selectMode(false)
 get('dialTab').onclick = () => selectMode(true)
 function pauseDial() {
+  if (countdown.up) {
+    const stopped = Date.now()
+    updateCountdown({...countdown,accumulated:elapsedUp(stopped),since:0,stopped})
+    return
+  }
   const stopped = Math.min(Date.now(),countdown.deadline)
   updateCountdown({...countdown,left:countdown.deadline-stopped,stopped,deadline:0})
 }
-get('toggle').onclick = () => countdown.deadline ? pauseDial() : startDial()
+get('toggle').onclick = () => measuring() ? pauseDial() : startDial()
 function startDial() {
   const now = Date.now()
   const left = countdown.left || countdown.duration
   const run = countdown.left && countdown.run ? countdown.run :
     {id:now,start:now,name:running() ? get('preset').value : '',wake:running() && left === countdown.duration ? wakeId() : null}
-  updateCountdown({...countdown,run,left,deadline:now+left})
+  if (countdown.up) {
+    updateCountdown({...countdown,run,since:now,stopped:0})
+    return
+  }
+  updateCountdown({...countdown,run,left,deadline:now+left,stopped:0})
   try {
     audio ||= new AudioContext()
     audio.resume()
@@ -1328,7 +1411,10 @@ function setMinutes(value) {
   const duration = Math.max(1,Math.min(60,value))*minute
   updateCountdown({duration,left:duration,deadline:0})
 }
-get('reset').onclick = () => setMinutes(countdown.duration/minute)
+get('reset').onclick = () => {
+  if (!lockedMode()) return resetMeasurement()
+  confirmChange('측정 초기화','저장하지 않은 측정 시간이 사라져요. 초기화할까요?',()=>resetMeasurement())
+}
 let drag = null
 function pointerMinutes(event) {
   const box = dial.getBoundingClientRect()
@@ -1338,7 +1424,7 @@ function pointerMinutes(event) {
   return (Math.atan2(x,-y)*30/Math.PI+60)%60
 }
 dial.onpointerdown = event => {
-  if (countdown.deadline || !event.isPrimary) return
+  if (countdown.up || lockedMode() || !event.isPrimary) return
   const pos = pointerMinutes(event)
   dial.setPointerCapture(event.pointerId)
   if (pos === null) {
@@ -1349,7 +1435,7 @@ dial.onpointerdown = event => {
   setMinutes(Math.round(drag.value))
 }
 dial.onpointermove = event => {
-  if (!drag || drag.id !== event.pointerId || countdown.deadline) return
+  if (!drag || drag.id !== event.pointerId || countdown.up || lockedMode()) return
   const pos = pointerMinutes(event)
   if (pos === null) return
   if (drag.pos === null) {
@@ -1366,7 +1452,7 @@ dial.onpointermove = event => {
 }
 dial.onlostpointercapture = () => { drag = null }
 dial.onkeydown = event => {
-  if (countdown.deadline) return
+  if (countdown.up || lockedMode()) return
   const delta = {ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[event.key]
   if (delta) {
     event.preventDefault()
@@ -1430,12 +1516,14 @@ function alertStatus(message,allowed,exact) {
 }
 get('alarmSettings').onclick = () => window.TimerStore.alarmSettings()
 const widgetHints = {
-  auto:'집중 중에는 남은 시간, 취침 두 시간 전부터는 취침 목표, 측정 종료 후에는 활동 합계를 보여줘요.',
+  auto:'집중 중에는 남은 시간이나 스톱워치 경과 시간, 취침 두 시간 전부터는 취침 목표, 측정 종료 후에는 활동 합계를 보여줘요.',
   wake:'기상 후 경과 시간과 내 시계를 보여줘요.',
   night:'목표 취침 시각을 설정하면 남은 시간과 하루 진행률을 볼 수 있어요.',
-  focus:'원형 타이머의 남은 시간을 보여줘요. 위젯을 누르면 타이머가 열려요.'
+  focus:'카운트다운 또는 스톱워치를 보여줘요. 위젯을 누르면 타이머가 열려요.'
 }
 function syncWidget() {
+  window.TimerStore?.syncStopwatch?.(JSON.stringify(countdown.up && countdown.run ?
+    {since:countdown.since || 0,accumulated:countdown.accumulated || 0} : null))
   if (!window.TimerStore?.syncWidget) return
   const mode = Object.hasOwn(widgetHints,options.widgetMode) ? options.widgetMode : 'auto'
   get('widgetOptions').hidden = false
@@ -1444,13 +1532,19 @@ function syncWidget() {
   window.TimerStore.syncWidget(JSON.stringify({
     mode, base:minutesOf(options.baseTime), bed:options.bedTime ? minutesOf(options.bedTime) : -1,
     deadline:countdown.deadline, duration:countdown.duration, left:countdown.left,
+    up:Boolean(countdown.up), since:countdown.since || 0, accumulated:countdown.accumulated || 0,
+    paused:Boolean(countdown.up && countdown.run && !countdown.since),
     name:countdown.run?.name || ''
   }))
 }
 get('widgetMode').onchange = event => saveOptions({...options,widgetMode:event.target.value})
+function syncBanner() {
+  window.TimerStore?.showBanner?.((page === 'home' || page === 'history') && !measuring())
+}
 function scheduleAlerts() {
   if (!initialized) return
   syncWidget()
+  syncBanner()
   const alerts = []
   if (countdown.deadline && options.sound) alerts.push({id:1,time:countdown.deadline,title:'원형 타이머가 끝났어요'})
   if (running()) {
@@ -1529,6 +1623,7 @@ function autoSave() {
 }
 function selectPage(next) {
   page = next
+  syncBanner()
   const tabs = {home:'wakeTab',dial:'dialTab',history:'historyTab',settings:'settingsTab'}
   for (const [key,id] of Object.entries(tabs)) get(id).setAttribute('aria-pressed',key===page)
   get('wake').hidden = page!=='home'
@@ -1541,7 +1636,7 @@ function selectPage(next) {
     get('apkLink').hidden = get('install').hidden || /iPhone|iPad|iPod/.test(navigator.userAgent)
   }
   document.querySelector('header').firstChild.textContent = {
-    home:'기상 타이머',dial:'원형 타이머',history:'기록과 통계',settings:'설정'
+    home:'기상 타이머',dial:countdown.up ? '스톱워치' : '원형 타이머',history:'기록과 통계',settings:'설정'
   }[page]
   renderActivities()
   renderHistory()
@@ -1586,7 +1681,7 @@ get('backupFile').onchange = async event => {
     if (data.format!=='wake-2' || !validPreferences(data.options) ||
         (data.timer!==null && !validSession(data.timer)) || !Array.isArray(history) ||
         !history.every(entry=>validSession(entry) && entry.end)) throw new Error()
-    confirmChange('백업 복원','기기 기록과 설정을 백업으로 교체하고 원형 타이머를 초기화합니다. 복원할까요?',()=>{
+    confirmChange('백업 복원','기기 기록과 설정을 백업으로 교체하고 진행 중인 타이머를 초기화합니다. 복원할까요?',()=>{
       if (!save(data.timer)) {
         get('backupInfo').textContent='저장 공간을 확인해 주세요.'
         return
@@ -1609,7 +1704,7 @@ restore()
 restoreCountdown()
 initialized = true
 scheduleAlerts()
-selectMode(Boolean(countdown.deadline) || location.hash === '#timer')
+selectMode(measuring() || location.hash === '#timer')
 setInterval(tick,200)
 setInterval(renderHistory,60000)
 </script>

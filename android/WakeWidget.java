@@ -91,7 +91,9 @@ public class WakeWidget extends AppWidgetProvider {
         return WidgetState.create(now, timer.optLong("start"), timer.optLong("end"), recorded, count,
                 settings.optString("mode", "auto"), settings.optInt("base", 420), settings.optInt("bed", -1),
                 settings.optLong("deadline"), settings.optLong("duration", 1500000),
-                settings.optLong("left", 1500000), settings.optString("name"));
+                settings.optLong("left", 1500000), settings.optString("name"),
+                settings.optBoolean("up"), settings.optLong("since"),
+                settings.optLong("accumulated"), settings.optBoolean("paused"));
     }
 
     private static Bitmap icon(WidgetState state) {
@@ -120,9 +122,9 @@ public class WakeWidget extends AppWidgetProvider {
         } else if (state.face == WidgetState.Face.FOCUS) {
             brush.setStyle(Paint.Style.STROKE);
             brush.setStrokeWidth(16);
-            brush.setColor(0xffeed6c7);
+            brush.setColor(state.stopwatch ? 0xffc5e1d5 : 0xffeed6c7);
             canvas.drawCircle(72, 48, 35, brush);
-            brush.setColor(0xffe44832);
+            brush.setColor(state.stopwatch ? 0xff216451 : 0xffe44832);
             canvas.drawArc(37, 13, 107, 83, -90, 360 * state.fraction, false, brush);
         } else {
             brush.setColor(0xffffd494);
@@ -156,6 +158,11 @@ public class WakeWidget extends AppWidgetProvider {
         int background = dark ? R.drawable.widget_night : focus ? R.drawable.widget_focus : R.drawable.widget_background;
         int ink = dark ? 0xfffffaf0 : focus ? 0xff4b2920 : 0xff263e31;
         int accent = dark ? 0xffffce88 : focus ? 0xffae3322 : 0xffa14616;
+        if (state.stopwatch) {
+            background = R.drawable.widget_stopwatch;
+            ink = 0xff183f33;
+            accent = 0xff216451;
+        }
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.wake_widget);
         views.setInt(R.id.widget_root, "setBackgroundResource", background);
         views.setImageViewBitmap(R.id.art, icon(state));

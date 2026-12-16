@@ -28,6 +28,7 @@ struct TimerPage: UIViewRepresentable {
           const send = event => window.webkit.messageHandlers.timer.postMessage(event)
           window.TimerStore = {
             read: () => value,
+            syncStopwatch(value) { send({type:'stopwatch',value}) },
             exportFile(value) { send({type: 'backup', value}) },
             schedule(value) { send({type: 'alerts', value}) },
             save(next) {
@@ -107,6 +108,11 @@ struct TimerPage: UIViewRepresentable {
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.frameInfo.isMainFrame, let data = message.body as? [String: Any] else { return }
             switch data["type"] as? String {
+            case "stopwatch":
+                guard let json = data["value"] as? String,
+                      WakeStore.defaults.string(forKey: "stopwatch") != json else { return }
+                WakeStore.defaults.set(json, forKey: "stopwatch")
+                WidgetCenter.shared.reloadTimelines(ofKind: WakeStore.widgetKind)
             case "save":
                 guard let json = data["value"] as? String else { return }
                 WakeStore.defaults.set(json, forKey: WakeStore.timerKey)

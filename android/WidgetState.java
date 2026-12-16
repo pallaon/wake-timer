@@ -14,6 +14,7 @@ final class WidgetState {
     long nextUpdate = Long.MAX_VALUE;
     long origin;
     boolean down;
+    boolean stopwatch;
     float fraction;
 
     static long bedtime(long start, int minute) {
@@ -46,7 +47,8 @@ final class WidgetState {
     }
 
     static WidgetState create(long now, long start, long end, long recorded, int count,
-            String mode, int base, int bed, long deadline, long duration, long left, String name) {
+            String mode, int base, int bed, long deadline, long duration, long left, String name,
+            boolean up, long since, long accumulated, boolean upPaused) {
         WidgetState state = new WidgetState();
         boolean awake = start > 0 && end == 0;
         boolean auto = mode.equals("auto");
@@ -56,7 +58,24 @@ final class WidgetState {
         boolean active = deadline > now;
         boolean paused = deadline == 0 && left > 0 && left < duration;
 
-        if (mode.equals("focus") || auto && (active || paused)) {
+        if (up && (mode.equals("focus") || auto && (since > 0 || upPaused))) {
+            state.face = Face.FOCUS;
+            state.stopwatch = true;
+            state.title = "스톱워치";
+            state.caption = name.isEmpty() ? "경과 시간" : name;
+            state.detail = since > 0 ? "측정 중" : upPaused ? "일시정지" : "시작";
+            if (since > 0) {
+                state.origin = since - accumulated;
+                long measured = Math.max(0, now - state.origin);
+                state.fraction = (measured % (60 * MINUTE)) / (60f * MINUTE);
+                state.nextUpdate = now + MINUTE - measured % MINUTE;
+            } else {
+                long seconds = accumulated / 1000;
+                state.value = String.format(Locale.ROOT, "%02d:%02d:%02d",
+                        seconds / 3600, seconds / 60 % 60, seconds % 60);
+                state.fraction = (accumulated % (60 * MINUTE)) / (60f * MINUTE);
+            }
+        } else if (mode.equals("focus") || auto && (active || paused)) {
             state.face = Face.FOCUS;
             long remaining = deadline > 0 ? Math.max(0, deadline - now) : left;
             state.fraction = Math.min(1f, remaining / (float)Math.max(1, duration));
